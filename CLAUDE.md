@@ -111,6 +111,16 @@ attente de son choix** :
   Des propositions lui ont été faites le 05/12/2026 : appliquer seulement
   celles qu'il retient.
 
+Le document du 05/12/2026
+(https://claude.ai/artifact/6eiy6jrkHgXZD7cB9XLXgL) réunit ces propositions
+et ce qui lui a été soumis le même jour, **sans rien appliquer** : analyse du
+site côté demandes de contact (alerte e-mail à chaque demande, formulaire de
+rappel court, bouton après le simulateur…), tournures et effets qui font
+« écrit par une IA », étapes de bascule du nom de domaine, stratégie de
+référencement, réglages de la tâche planifiée de l'article hebdomadaire, et
+conception du mode « modifier tout le site » pour les comptes admin (attend
+son accord et un script SQL qu'il doit passer lui-même dans Supabase).
+
 Autres points ouverts, signalés mais non tranchés :
 
 - Drancy (Île-de-France) : pas de grille de plafonds francilienne ; le
