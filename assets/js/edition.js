@@ -191,6 +191,7 @@
   function abandonner() {
     fermer();
     modifies().forEach(function (el) { el.innerHTML = base.get(el); el.classList.remove("ed-modif"); });
+    avis.hidden = true;
     sortir();
   }
 
@@ -236,6 +237,17 @@
       }
     }
     marquer(el);
+    if (el.classList.contains("ed-modif") && tropLong(el)) {
+      dire("Ce texte est nettement plus long que celui d'origine : regardez la page, sur téléphone aussi, avant d'enregistrer.", true);
+    }
+  }
+
+  /* Un texte bien plus long que celui d'origine peut déranger la mise en page :
+     on le signale, sans rien empêcher. */
+  function longueur(html) { return String(html || "").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " ").length; }
+  function tropLong(el) {
+    var avant = longueur(texteOrigine(el)), apres = longueur(T.canon(el));
+    return apres > Math.max(avant * 1.6, avant + 40);
   }
 
   /* --------------------------------------------------- la barre d'outils */
