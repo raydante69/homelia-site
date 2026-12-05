@@ -1,0 +1,8 @@
+# Fichiers de travail du dépôt : utiles pour fabriquer le site, pas pour le
+# visiteur. Vercel ne les met pas en ligne (ils restent dans GitHub).
+CLAUDE.md
+README.md
+outils
+supabase
+.github
+.claude
