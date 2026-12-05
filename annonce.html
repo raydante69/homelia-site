@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=d84bfac5">
+<link rel="stylesheet" href="/assets/css/site.css?v=00c33749">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=3d8b95ac" defer></script>
 <script src="/assets/js/app.js?v=105e41a1" defer></script>
@@ -65,7 +65,7 @@
 </div></section>
 
 <section><div class="wrap">
-  <div class="stats" id="a-faits"></div>
+  <div class="stats stats-fiche" id="a-faits"></div>
 </div></section>
 
 <section><div class="wrap split">
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   var faits = [["Typologies", a.typologies], ["Programme", a.logements],
                ["Prix", a.prix ? ((a.prix_libelle || "") + " " + a.prix).trim() : null], ["Livraison", a.livraison]];
   $("#a-faits").innerHTML = faits.filter(function (f) { return f[1]; }).map(function (f) {
-    return '<div class="stat"><strong style="font-size:20px">' + H.echappe(f[1]) + "</strong><span>" + f[0] + "</span></div>";
+    return '<div class="stat"><strong>' + H.echappe(f[1]) + "</strong><span>" + f[0] + "</span></div>";
   }).join("");
 
   $("#a-desc").innerHTML = "<h2 style='margin-top:0'>" + H.echappe(a.logements || "Le programme") + " à " + H.echappe(a.ville) + "</h2>"

@@ -67,6 +67,11 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   simulateur, rien de coupé ni de superposé. La relire avec
   `node outils/plaquettes.mjs` après toute retouche d'une fiche ou des règles
   d'impression (voir `outils/LISEZMOI.md`).
+- **Chiffres clés d'une fiche programme** (`.stats-fiche` : Typologies,
+  Programme, Prix, Livraison) : le libellé au-dessus, la valeur dessous, la
+  case à la hauteur de son contenu. Il a refusé le 05/12/2026 la grande case
+  avec la valeur en haut et le libellé tout en bas (un trou entre les deux).
+  Les grandes tuiles restent pour les vrais chiffres (accueil, Nous connaître).
 - **Surtitres** (`.eyebrow`) : simple ligne en petites capitales, pas de bulle.
 - **Boutons** : rectangles à coins arrondis (11 px), pas de pilules.
 - **Questions fréquentes** : chaque question dans un encart blanc, toutes

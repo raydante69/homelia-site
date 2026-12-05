@@ -270,3 +270,23 @@ illisible. `--site=https://homelia-site.vercel.app` relit le site en ligne.
   marges `@page` ; dans Firefox et Safari, qui ne les connaissent pas, c'est la
   date et l'adresse du navigateur qui s'affichent, sauf si l'on décoche
   « En-têtes et pieds de page » dans la fenêtre d'impression.
+
+## chiffres-fiche.mjs
+
+Les quatre tuiles en haut de chaque fiche programme (Typologies, Programme,
+Prix, Livraison) reprenaient celles de l'accueil, faites pour un grand chiffre.
+Sur une fiche la valeur est un mot (« T3 · T4 », « Été 2028 ») : il restait un
+grand vide entre la valeur, en haut, et le libellé, tout en bas de la case.
+
+    node outils/chiffres-fiche.mjs
+
+Le script donne à ces tuiles la classe `stats-fiche` et retire la taille de
+texte posée dans la page. Il traite les 12 fiches de `programmes/` et
+`annonce.html` (annonces créées depuis l'admin). La mise en forme est dans
+`assets/css/site.css`, sous « chiffres clés d'une fiche » : le libellé
+au-dessus, la valeur dessous, la case à la hauteur de son contenu.
+
+- Le relancer après l'ajout d'une fiche. Le relancer deux fois ne change rien.
+- Les repères `data-e` ne sont pas touchés.
+- Pas de `text-wrap:balance` sur la valeur : le montant doit rester seul sur
+  sa ligne quand le prix passe sur deux lignes (« À partir de / 199 000 € »).

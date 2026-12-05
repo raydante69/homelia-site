@@ -293,6 +293,19 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
   letter-spacing:-.045em; line-height:1; }
 .stat span{ font-size:14px; color:var(--mut); line-height:1.4; }
 
+/* chiffres clés d'une fiche programme : ce sont des mots (« T3 · T4 »,
+   « Été 2028 »), pas de grands chiffres. Le libellé au-dessus, la valeur
+   dessous, et la case épouse son contenu. Avant le 05/12/2026 la valeur était
+   en haut et le libellé tout en bas d'une case de 142 px : il restait un trou
+   entre les deux, qu'il a refusé. Classe posée par outils/chiffres-fiche.mjs. */
+.stats-fiche .stat{ flex-direction:column-reverse; justify-content:flex-end; gap:8px; min-height:0; padding:20px 22px 22px; }
+.stats-fiche .stat strong{ font-size:clamp(19px,1.6vw,22px); letter-spacing:-.03em; line-height:1.2; }
+.stats-fiche .stat span{ font-size:13px; }
+@media (max-width:640px){
+  .stats-fiche .stat{ gap:6px; padding:15px 16px 16px; }
+  .stats-fiche .stat strong{ font-size:18px; }
+}
+
 /* ---------- carte d'annonce ---------- */
 /* Tout ce qui compte tient dans un seul encart, dans l'ordre où on le lit :
    ce que c'est et où, ce qu'on y trouve, la photo, le prix. */
