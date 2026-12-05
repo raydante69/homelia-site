@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=65c4f929">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=3d8b95ac" defer></script>
-<script src="/assets/js/app.js?v=e2eb55f3" defer></script>
+<script src="/assets/js/app.js?v=105e41a1" defer></script>
+<link rel="edition" href="/assets/js/edition.js?v=872e74ce">
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"RealEstateAgent","@id":"https://www.homelia-accession.fr/#homelia","name":"Homelia","description":"Commercialisation de logements neufs en Bail Réel Solidaire (BRS) et accompagnement des acquéreurs.","url":"https://www.homelia-accession.fr/","logo":"https://www.homelia-accession.fr/assets/img/logo-icone.png","image":"https://www.homelia-accession.fr/assets/img/communay-1.jpg","telephone":"+33465848711","email":"contact@homelia-accession.fr","address":{"@type":"PostalAddress","streetAddress":"3 rue de Genève","postalCode":"69006","addressLocality":"Lyon","addressCountry":"FR"},"areaServed":["Rhône","Ain","Isère","Savoie","Saône-et-Loire","Seine-Saint-Denis","Ille-et-Vilaine"]}</script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Suis-je vraiment propriétaire ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Vous détenez un droit réel sur le logement, inscrit chez le notaire : vous l'occupez, vous le transmettez à vos héritiers et vous le revendez. Seul le terrain reste la propriété de l'Organisme de Foncier Solidaire."}},{"@type":"Question","name":"Que se passe-t-il si je revends ?","acceptedAnswer":{"@type":"Answer","text":"Vous revendez à un ménage lui aussi éligible, à un prix encadré par la formule inscrite au bail. Vous récupérez votre apport et une plus-value plafonnée. Le logement, lui, reste accessible au ménage suivant. L'OFS vous accompagne et garantit le rachat."}},{"@type":"Question","name":"Puis-je cumuler le BRS avec un PTZ ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Le BRS est éligible au Prêt à Taux Zéro et aux prêts conventionnés, avec une TVA à 5,5 % au lieu de 20 % et des frais de notaire réduits."}},{"@type":"Question","name":"Combien coûte la redevance ?","acceptedAnswer":{"@type":"Answer","text":"Elle dépend de l'OFS et du programme. Au 16 Télégraphe à Communay, elle s'élève à 1,15 €/m² habitable par mois, soit environ 70 € pour un T3 de 60 m² et 97 € pour un T4 de 84 m²."}},{"@type":"Question","name":"Et si mes revenus augmentent après l'achat ?","acceptedAnswer":{"@type":"Answer","text":"Les plafonds ne sont vérifiés qu'au moment de l'acquisition. Une fois propriétaire, votre situation peut évoluer librement : vous restez chez vous, aux mêmes conditions."}}]}</script>
 </head>
@@ -52,13 +53,13 @@
 <section class="hero">
   <div class="wrap hero-in">
     <div>
-      <h1 class="anim d2">Devenir propriétaire,<br>au juste prix.</h1>
-      <p class="sub anim d3">Homelia commercialise des logements neufs en BRS, 30 à 50&nbsp;% sous le prix du marché, et accompagne chaque ménage de l'étude d'éligibilité jusqu'à la signature chez le notaire.</p>
+      <h1 class="anim d2" data-e="t1">Devenir propriétaire,<br>au juste prix.</h1>
+      <p class="sub anim d3" data-e="t2">Homelia commercialise des logements neufs en BRS, 30 à 50&nbsp;% sous le prix du marché, et accompagne chaque ménage de l'étude d'éligibilité jusqu'à la signature chez le notaire.</p>
       <div class="hero-cta anim d4">
-        <a class="btn btn-sand" href="/programmes.html">Voir les programmes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
-        <a class="btn btn-line" href="/eligibilite.html">Suis-je éligible&nbsp;?</a>
+        <a class="btn btn-sand" href="/programmes.html"><span data-e="t3">Voir les programmes</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+        <a class="btn btn-line" href="/eligibilite.html" data-e="t4">Suis-je éligible&nbsp;?</a>
       </div>
-      <p class="pulse anim d5"><i></i>Nouveau&nbsp;: Le 16 Télégraphe, Communay (69) · 12 logements en commercialisation</p>
+      <p class="pulse anim d5"><i></i><span data-e="t5">Nouveau&nbsp;: Le 16 Télégraphe, Communay (69) · 12 logements en commercialisation</span></p>
     </div>
     <div class="hero-visual anim d3">
       <div class="hero-frame" id="heroRotator">
@@ -175,16 +176,16 @@
 
 <section><div class="wrap">
   <div class="stats reveal">
-    <div class="stat"><strong class="tabnum">12</strong><span>programmes en commercialisation</span></div>
-    <div class="stat"><strong>−30 à 50&nbsp;%</strong><span>sous le prix du marché libre</span></div>
-    <div class="stat"><strong class="tabnum">5,5&nbsp;%</strong><span>de TVA, au lieu de 20&nbsp;%</span></div>
-    <div class="stat"><strong class="tabnum">87&nbsp;%</strong><span>des Français sous les plafonds (estimation 2026)</span></div>
+    <div class="stat"><strong class="tabnum" data-e="t6">12</strong><span data-e="t7">programmes en commercialisation</span></div>
+    <div class="stat"><strong data-e="t8">−30 à 50&nbsp;%</strong><span data-e="t9">sous le prix du marché libre</span></div>
+    <div class="stat"><strong class="tabnum" data-e="t10">5,5&nbsp;%</strong><span data-e="t11">de TVA, au lieu de 20&nbsp;%</span></div>
+    <div class="stat"><strong class="tabnum" data-e="t12">87&nbsp;%</strong><span data-e="t13">des Français sous les plafonds (estimation 2026)</span></div>
   </div>
 </div></section>
 
 <section id="programmes"><div class="wrap">
   <div class="sec-head reveal">
-    <div><p class="eyebrow">Nos programmes</p><h2 class="titre">Trouvez votre futur logement</h2></div>
+    <div><p class="eyebrow" data-e="t14">Nos programmes</p><h2 class="titre" data-e="t15">Trouvez votre futur logement</h2></div>
     <div class="rail-nav">
       <button type="button" id="prev" aria-label="Programmes précédents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" id="next" aria-label="Programmes suivants"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -252,62 +253,62 @@
       </div>
     </a></div>
   <div class="dots" id="dots" aria-hidden="true"></div>
-  <p style="margin-top:26px"><a class="btn btn-ghost" href="/programmes.html">Voir les 12 programmes <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p>
+  <p style="margin-top:26px"><a class="btn btn-ghost" href="/programmes.html"><span data-e="t16">Voir les 12 programmes</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p>
 </div></section>
 
 <section class="why"><div class="wrap">
-  <p class="eyebrow reveal">Pourquoi Homelia</p>
-  <h2 class="reveal titre">Ce que nous prenons en charge pour vous</h2>
+  <p class="eyebrow reveal" data-e="t17">Pourquoi Homelia</p>
+  <h2 class="reveal titre" data-e="t18">Ce que nous prenons en charge pour vous</h2>
   <div class="grid4 reveal"><div>
       <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></div>
-      <h3>Étude d'éligibilité</h3><p>Plafonds, zone, composition du foyer&nbsp;: une réponse claire et écrite sous 48 h.</p></div><div>
+      <h3 data-e="t19">Étude d'éligibilité</h3><p data-e="t20">Plafonds, zone, composition du foyer&nbsp;: une réponse claire et écrite sous 48 h.</p></div><div>
       <div class="tile"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 11h18"/><path d="M8 7V5h8v2"/></svg></div>
-      <h3>Montage financier</h3><p>PTZ, prêt conventionné, redevance OFS&nbsp;: nous chiffrons votre mensualité réelle.</p></div><div>
+      <h3 data-e="t21">Montage financier</h3><p data-e="t22">PTZ, prêt conventionné, redevance OFS&nbsp;: nous chiffrons votre mensualité réelle.</p></div><div>
       <div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-      <h3>Sécurité juridique</h3><p>Le bail, l'agrément de l'OFS et l'acte notarié relus et expliqués, ligne par ligne.</p></div><div>
+      <h3 data-e="t23">Sécurité juridique</h3><p data-e="t24">Le bail, l'agrément de l'OFS et l'acte notarié relus et expliqués, ligne par ligne.</p></div><div>
       <div class="tile"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 00-3-3.9"/></svg></div>
-      <h3>Et après la signature</h3><p>Suivi de chantier, livraison, puis accompagnement le jour où vous revendez.</p></div></div>
+      <h3 data-e="t25">Et après la signature</h3><p data-e="t26">Suivi de chantier, livraison, puis accompagnement le jour où vous revendez.</p></div></div>
 </div></section>
 
 <section id="mecanisme"><div class="wrap mech-in">
   <div class="reveal">
-    <p class="eyebrow">Le mécanisme</p>
-    <h2 class="titre">Pourquoi le même logement coûte 30&nbsp;à&nbsp;50&nbsp;% de moins</h2>
-    <p style="color:#3C4F58;margin:0">Vous achetez les murs&nbsp;; le terrain reste à l'Organisme de Foncier Solidaire, qui vous en donne l'usage contre une redevance mensuelle. C'est cette part du prix, la plus lourde en zone tendue, qui sort de votre crédit.</p>
-    <p style="margin:24px 0 0"><a class="btn btn-ghost" href="/guide-du-brs.html">Lire le guide du BRS <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p>
+    <p class="eyebrow" data-e="t27">Le mécanisme</p>
+    <h2 class="titre" data-e="t28">Pourquoi le même logement coûte 30&nbsp;à&nbsp;50&nbsp;% de moins</h2>
+    <p style="color:#3C4F58;margin:0" data-e="t29">Vous achetez les murs&nbsp;; le terrain reste à l'Organisme de Foncier Solidaire, qui vous en donne l'usage contre une redevance mensuelle. C'est cette part du prix, la plus lourde en zone tendue, qui sort de votre crédit.</p>
+    <p style="margin:24px 0 0"><a class="btn btn-ghost" href="/guide-du-brs.html"><span data-e="t30">Lire le guide du BRS</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p>
   </div>
   <div class="bars reveal" id="bars">
     <div class="bar">
-      <h3>Achat classique <span>≈ 310&nbsp;000&nbsp;€ pour un T3 équivalent</span></h3>
+      <h3 data-e="t31">Achat classique <span>≈ 310&nbsp;000&nbsp;€ pour un T3 équivalent</span></h3>
       <div class="track"><i data-w="58" style="background:#2C566E"></i><i data-w="42" style="background:#D9B27C"></i></div>
-      <div class="legend"><span><b style="background:#2C566E"></b>Bâti</span><span><b style="background:#D9B27C"></b>Foncier acheté</span></div>
+      <div class="legend"><span><b style="background:#2C566E"></b><span data-e="t32">Bâti</span></span><span><b style="background:#D9B27C"></b><span data-e="t33">Foncier acheté</span></span></div>
     </div>
     <div class="bar">
-      <h3>En BRS <span>199&nbsp;000&nbsp;€ au 16 Télégraphe</span></h3>
+      <h3 data-e="t34">En BRS <span>199&nbsp;000&nbsp;€ au 16 Télégraphe</span></h3>
       <div class="track"><i data-w="58" style="background:#2C566E"></i><i data-w="42" style="background:repeating-linear-gradient(45deg,#E4EBEE,#E4EBEE 5px,#F4F7F8 5px,#F4F7F8 10px)"></i></div>
-      <div class="legend"><span><b style="background:#2C566E"></b>Bâti acheté</span><span><b style="background:#E4EBEE"></b>Foncier porté par l'OFS</span></div>
-      <p>Le foncier devient une redevance mensuelle, fixée par l'OFS pour chaque programme. Au 16 Télégraphe&nbsp;: 1,15&nbsp;€/m², soit environ 70&nbsp;€ par mois pour un T3 de 60 m².</p>
+      <div class="legend"><span><b style="background:#2C566E"></b><span data-e="t35">Bâti acheté</span></span><span><b style="background:#E4EBEE"></b><span data-e="t36">Foncier porté par l'OFS</span></span></div>
+      <p data-e="t37">Le foncier devient une redevance mensuelle, fixée par l'OFS pour chaque programme. Au 16 Télégraphe&nbsp;: 1,15&nbsp;€/m², soit environ 70&nbsp;€ par mois pour un T3 de 60 m².</p>
     </div>
   </div>
 </div></section>
 
 <section id="faq"><div class="wrap"><div class="faq">
-  <div class="faq-tete reveal"><p class="eyebrow">Questions fréquentes</p>
-    <h2 class="titre">Ce que les acquéreurs nous demandent</h2>
-    <p class="faq-lien"><a class="btn btn-ghost" href="/guide-du-brs.html">Toutes les questions sur le BRS <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p></div>
-  <div class="reveal"><div class="q"><button type="button" aria-expanded="false"><span>Suis-je vraiment propriétaire&nbsp;?</span><span class="ico"></span></button>
-      <div class="panel"><div><p>Oui. Vous détenez un droit réel sur le logement, inscrit chez le notaire&nbsp;: vous l'occupez, vous le transmettez à vos héritiers et vous le revendez. Seul le terrain reste la propriété de l'Organisme de Foncier Solidaire.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span>Que se passe-t-il si je revends&nbsp;?</span><span class="ico"></span></button>
-      <div class="panel"><div><p>Vous revendez à un ménage lui aussi éligible, à un prix encadré par la formule inscrite au bail. Vous récupérez votre apport et une plus-value plafonnée. Le logement, lui, reste accessible au ménage suivant. L'OFS vous accompagne et garantit le rachat.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span>Puis-je cumuler le BRS avec un PTZ&nbsp;?</span><span class="ico"></span></button>
-      <div class="panel"><div><p>Oui. Le BRS est éligible au Prêt à Taux Zéro et aux prêts conventionnés, avec une TVA à 5,5&nbsp;% au lieu de 20&nbsp;% et des frais de notaire réduits.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span>Combien coûte la redevance&nbsp;?</span><span class="ico"></span></button>
-      <div class="panel"><div><p>Elle dépend de l'OFS et du programme. Au 16 Télégraphe à Communay, elle s'élève à 1,15&nbsp;€/m² habitable par mois, soit environ 70&nbsp;€ pour un T3 de 60 m² et 97&nbsp;€ pour un T4 de 84 m².</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span>Et si mes revenus augmentent après l'achat&nbsp;?</span><span class="ico"></span></button>
-      <div class="panel"><div><p>Les plafonds ne sont vérifiés qu'au moment de l'acquisition. Une fois propriétaire, votre situation peut évoluer librement&nbsp;: vous restez chez vous, aux mêmes conditions.</p></div></div></div></div>
+  <div class="faq-tete reveal"><p class="eyebrow" data-e="t38">Questions fréquentes</p>
+    <h2 class="titre" data-e="t39">Ce que les acquéreurs nous demandent</h2>
+    <p class="faq-lien"><a class="btn btn-ghost" href="/guide-du-brs.html"><span data-e="t40">Toutes les questions sur le BRS</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a></p></div>
+  <div class="reveal"><div class="q"><button type="button" aria-expanded="false"><span data-e="t41">Suis-je vraiment propriétaire&nbsp;?</span><span class="ico"></span></button>
+      <div class="panel"><div><p data-e="t42">Oui. Vous détenez un droit réel sur le logement, inscrit chez le notaire&nbsp;: vous l'occupez, vous le transmettez à vos héritiers et vous le revendez. Seul le terrain reste la propriété de l'Organisme de Foncier Solidaire.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span data-e="t43">Que se passe-t-il si je revends&nbsp;?</span><span class="ico"></span></button>
+      <div class="panel"><div><p data-e="t44">Vous revendez à un ménage lui aussi éligible, à un prix encadré par la formule inscrite au bail. Vous récupérez votre apport et une plus-value plafonnée. Le logement, lui, reste accessible au ménage suivant. L'OFS vous accompagne et garantit le rachat.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span data-e="t45">Puis-je cumuler le BRS avec un PTZ&nbsp;?</span><span class="ico"></span></button>
+      <div class="panel"><div><p data-e="t46">Oui. Le BRS est éligible au Prêt à Taux Zéro et aux prêts conventionnés, avec une TVA à 5,5&nbsp;% au lieu de 20&nbsp;% et des frais de notaire réduits.</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span data-e="t47">Combien coûte la redevance&nbsp;?</span><span class="ico"></span></button>
+      <div class="panel"><div><p data-e="t48">Elle dépend de l'OFS et du programme. Au 16 Télégraphe à Communay, elle s'élève à 1,15&nbsp;€/m² habitable par mois, soit environ 70&nbsp;€ pour un T3 de 60 m² et 97&nbsp;€ pour un T4 de 84 m².</p></div></div></div><div class="q"><button type="button" aria-expanded="false"><span data-e="t49">Et si mes revenus augmentent après l'achat&nbsp;?</span><span class="ico"></span></button>
+      <div class="panel"><div><p data-e="t50">Les plafonds ne sont vérifiés qu'au moment de l'acquisition. Une fois propriétaire, votre situation peut évoluer librement&nbsp;: vous restez chez vous, aux mêmes conditions.</p></div></div></div></div>
 </div></div></section>
 <section><div class="wrap"><div class="final reveal">
-  <h2>Parlons de votre projet</h2>
-  <p>En 20 minutes au téléphone, vous savez si le BRS correspond à votre situation. Sans engagement, réponse sous 24 h.</p>
+  <h2 data-e="c1">Parlons de votre projet</h2>
+  <p data-e="c2">En 20 minutes au téléphone, vous savez si le BRS correspond à votre situation. Sans engagement, réponse sous 24 h.</p>
   <div class="final-cta">
     <a class="btn btn-sand" href="tel:0465848711">04 65 84 87 11</a>
-    <a class="btn btn-line" href="/contact.html">Formulaire de contact <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+    <a class="btn btn-line" href="/contact.html"><span data-e="c3">Formulaire de contact</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
   </div>
 </div></div></section></main>
 <footer class="site-foot">

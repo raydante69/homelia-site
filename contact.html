@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=65c4f929">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=3d8b95ac" defer></script>
-<script src="/assets/js/app.js?v=e2eb55f3" defer></script>
+<script src="/assets/js/app.js?v=105e41a1" defer></script>
+<link rel="edition" href="/assets/js/edition.js?v=872e74ce">
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Contact","item":"https://www.homelia-accession.fr/contact.html"}]}</script>
 </head>
 <body>
@@ -49,14 +50,14 @@
 </div></div>
 <main id="main"><section class="phead"><div class="wrap">
   <p class="crumb"><a href="/index.html">Accueil</a> · Contact</p>
-  <h1>Parlons de votre projet</h1>
-  <p>Premier échange sans engagement, réponse sous 24 h. Dites-nous où vous en êtes&nbsp;: nous vous disons franchement ce que le BRS permet dans votre situation.</p>
+  <h1 data-e="t1">Parlons de votre projet</h1>
+  <p data-e="t2">Premier échange sans engagement, réponse sous 24 h. Dites-nous où vous en êtes&nbsp;: nous vous disons franchement ce que le BRS permet dans votre situation.</p>
 </div></section>
 <section class="rappel-zone" id="rappel"><div class="wrap">
   <form class="form rappel" id="rappel-form" novalidate>
     <div class="rappel-intro">
-      <h2>Être rappelé</h2>
-      <p>Laissez votre numéro, nous vous rappelons. C'est sans engagement.</p>
+      <h2 data-e="t3">Être rappelé</h2>
+      <p data-e="t4">Laissez votre numéro, nous vous rappelons. C'est sans engagement.</p>
     </div>
     <div class="rappel-champs">
       <div class="fw"><label for="r-prenom">Prénom *</label><input id="r-prenom" name="prenom" type="text" autocomplete="given-name" data-req><span class="err">Merci d'indiquer votre prénom.</span></div>
@@ -65,13 +66,13 @@
       <div class="rappel-envoi"><button class="btn" type="submit">Me rappeler</button></div>
     </div>
     <p class="note rappel-note" id="rappel-contexte" hidden></p>
-    <p class="note rappel-note">Votre numéro sert uniquement à vous rappeler. Voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
+    <p class="note rappel-note" data-e="t5">Votre numéro sert uniquement à vous rappeler. Voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
     <div class="form-ok" id="rappel-ok" role="status"></div>
   </form>
 </div></section>
 <section><div class="wrap split" style="align-items:start">
   <div class="reveal">
-    <h2 class="titre-form">Ou écrivez-nous</h2>
+    <h2 class="titre-form" data-e="t6">Ou écrivez-nous</h2>
     <form class="form" id="contact-form" novalidate>
       <div class="row">
         <div class="fw"><label for="nom">Nom et prénom *</label><input id="nom" name="nom" type="text" autocomplete="name" data-req><span class="err">Merci d'indiquer votre nom.</span></div>
@@ -90,25 +91,25 @@
         <span>J'accepte que mes données soient utilisées pour traiter ma demande, conformément à la <a href="/confidentialite.html">politique de confidentialité</a>. *</span></label>
         <span class="err">Merci d'accepter le traitement de vos données.</span></div>
       <div><button class="btn" type="submit">Envoyer ma demande <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></button></div>
-      <p class="note" style="margin:0">* Champs obligatoires. Vos données ne sont ni revendues ni transmises à des tiers à des fins commerciales.</p>
+      <p class="note" style="margin:0" data-e="t7">* Champs obligatoires. Vos données ne sont ni revendues ni transmises à des tiers à des fins commerciales.</p>
       <div class="form-ok" id="form-ok">Votre logiciel de messagerie s'ouvre avec votre demande pré-remplie. Si rien ne se passe, écrivez-nous directement à <a href="mailto:contact@homelia-accession.fr">contact@homelia-accession.fr</a>.</div>
     </form>
   </div>
   <div class="reveal">
     <div class="callout" style="margin-top:0">
-      <h2 style="font-size:19px;margin-bottom:12px">Nous joindre directement</h2>
-      <p style="margin-bottom:8px"><strong>Téléphone</strong><br><a href="tel:0465848711" style="font-size:19px">04 65 84 87 11</a></p>
-      <p style="margin-bottom:8px"><strong>E-mail</strong><br><a href="mailto:contact@homelia-accession.fr">contact@homelia-accession.fr</a></p>
-      <p style="margin-bottom:0"><strong>Adresse</strong><br>3 rue de Genève, 69006 Lyon</p>
+      <h2 style="font-size:19px;margin-bottom:12px" data-e="t8">Nous joindre directement</h2>
+      <p style="margin-bottom:8px"><strong data-e="t9">Téléphone</strong><br><a href="tel:0465848711" style="font-size:19px">04 65 84 87 11</a></p>
+      <p style="margin-bottom:8px"><strong data-e="t10">E-mail</strong><br><a href="mailto:contact@homelia-accession.fr">contact@homelia-accession.fr</a></p>
+      <p style="margin-bottom:0" data-e="t11"><strong>Adresse</strong><br>3 rue de Genève, 69006 Lyon</p>
     </div>
     <div class="callout">
-      <h3 style="font-size:16px;margin-bottom:8px">Pour aller plus vite</h3>
-      <p style="margin-bottom:0">Indiquez-nous votre revenu fiscal de référence et la commune visée&nbsp;: nous pouvons vérifier votre éligibilité dès le premier échange.</p>
-      <p style="margin:14px 0 0"><a class="btn btn-sm btn-ghost" href="/eligibilite.html">Tester mon éligibilité</a></p>
+      <h3 style="font-size:16px;margin-bottom:8px" data-e="t12">Pour aller plus vite</h3>
+      <p style="margin-bottom:0" data-e="t13">Indiquez-nous votre revenu fiscal de référence et la commune visée&nbsp;: nous pouvons vérifier votre éligibilité dès le premier échange.</p>
+      <p style="margin:14px 0 0" data-e="t14"><a class="btn btn-sm btn-ghost" href="/eligibilite.html">Tester mon éligibilité</a></p>
     </div>
     <div class="callout">
-      <h3 style="font-size:16px;margin-bottom:8px">Vous êtes promoteur ou OFS&nbsp;?</h3>
-      <p style="margin-bottom:0">La commercialisation de lots en BRS se discute ici&nbsp;: <a href="/promoteurs.html">espace professionnels</a>.</p>
+      <h3 style="font-size:16px;margin-bottom:8px" data-e="t15">Vous êtes promoteur ou OFS&nbsp;?</h3>
+      <p style="margin-bottom:0" data-e="t16">La commercialisation de lots en BRS se discute ici&nbsp;: <a href="/promoteurs.html">espace professionnels</a>.</p>
     </div>
   </div>
 </div></section>

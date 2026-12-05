@@ -58,7 +58,7 @@ for (const f of PAGES) {
   }
 
   /* questions fréquentes */
-  const questions = [...corps.matchAll(/<div class="q"><button[^>]*><span>([\s\S]*?)<\/span>[\s\S]*?<div class="panel"><div>([\s\S]*?)<\/div><\/div><\/div>/g)]
+  const questions = [...corps.matchAll(/<div class="q"><button[^>]*><span[^>]*>([\s\S]*?)<\/span>[\s\S]*?<div class="panel"><div>([\s\S]*?)<\/div><\/div><\/div>/g)]
     .map((m) => ({ "@type": "Question", name: nu(m[1]), acceptedAnswer: { "@type": "Answer", text: nu(m[2]) } }));
   if (questions.length) blocs.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: questions });
 

@@ -1,0 +1,44 @@
+# Recopie dans les pages les textes modifiés depuis un compte admin (bouton
+# « Modifier cette page »). Le site les affiche déjà ; cette tâche les écrit
+# dans les fichiers, pour Google et pour que rien ne bouge au chargement.
+# Elle n'utilise que la clé publique de Supabase et ne publie rien s'il n'y a
+# aucun changement. Lancement à la main : onglet Actions de GitHub, « Run workflow ».
+name: Textes modifiés depuis l'admin
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: textes
+  cancel-in-progress: false
+
+jobs:
+  recopier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Recopier les textes dans les pages
+        run: node outils/textes-modifiables.mjs --recopier
+      - name: Publier s'il y a du nouveau
+        run: |
+          if git diff --quiet; then
+            echo "Aucun texte à recopier."
+            exit 0
+          fi
+          node outils/articles.mjs
+          node outils/seo-2026-12.mjs
+          node outils/versionner.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Textes modifiés depuis l'espace admin recopiés dans les pages"
+          git push || (git pull --rebase && git push)

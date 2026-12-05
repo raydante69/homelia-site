@@ -187,7 +187,136 @@ window.Homelia = (function () {
     }
   }
 
+  /* ---------------- textes modifiés depuis un compte admin ----------------
+     Chaque texte modifiable d'une page porte un repère « data-e ». Un compte
+     responsable peut le changer sur place (edition.js) : le nouveau texte est
+     rangé dans la table « textes » et posé ici, pour tous les visiteurs. Le
+     dernier état connu est gardé dans le navigateur : à la visite suivante il
+     est posé tout de suite, sans attendre le réseau. Toutes les heures, les
+     textes modifiés sont recopiés dans les pages elles-mêmes
+     (outils/textes-modifiables.mjs --recopier). */
+  var PAGE = location.pathname === "/" ? "/index.html" : location.pathname;
+  var MEMO = "homelia-textes:" + PAGE;
+  var lignesTextes = {};   /* repère -> { html, origine } */
+  var BALISES = { B: 1, STRONG: 1, I: 1, EM: 1, SUP: 1, SUB: 1, SMALL: 1, SPAN: 1, A: 1 };
+  var JETEES = { SCRIPT: 1, STYLE: 1, SVG: 1, MATH: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, TEMPLATE: 1, NOSCRIPT: 1,
+    TEXTAREA: 1, SELECT: 1, BUTTON: 1, TITLE: 1, HEAD: 1 };
+
+  function texteSur(t) {
+    return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\u00a0/g, "&nbsp;");
+  }
+  /* Un lien ne peut mener qu'à une adresse web, un courriel, un téléphone ou
+     une page du site : jamais à un script. */
+  function lienPermis(h) {
+    h = String(h == null ? "" : h).trim().replace(/^(https?:\/\/|mailto:|tel:)/i, function (x) { return x.toLowerCase(); });
+    if (!/^(https?:\/\/|mailto:|tel:|\/|#)/.test(h)) return "";
+    return h.replace(/"/g, "%22").replace(/</g, "%3C").replace(/>/g, "%3E").replace(/\s/g, "%20");
+  }
+  function lienSur(h) { return lienPermis(h).replace(/&/g, "&amp;"); }
+  /* Réécrit un contenu sous une seule forme : du texte, gras, italique, lien,
+     retour à la ligne. Tout le reste est retiré (les balises inconnues) ou
+     jeté avec son contenu (script, style, image…). C'est aussi la seule forme
+     que la base accepte. */
+  function serie(noeud) {
+    var out = "", i, n, tag, dedans, attrs, h, c;
+    for (i = 0; i < noeud.childNodes.length; i++) {
+      n = noeud.childNodes[i];
+      if (n.nodeType === 3) { out += texteSur(n.nodeValue.replace(/[ \t\n\r\f]+/g, " ")); continue; }
+      if (n.nodeType !== 1) continue;
+      tag = n.tagName.toUpperCase();
+      if (tag === "BR") { out += "<br>"; continue; }
+      if (JETEES[tag]) continue;
+      dedans = serie(n);
+      if (tag === "DIV" || tag === "P" || tag === "LI") {       /* blocs ajoutés par le navigateur */
+        if (dedans) out += (out && !/<br>$/.test(out) ? "<br>" : "") + dedans;
+        continue;
+      }
+      if (!BALISES[tag] || !dedans.replace(/&nbsp;|\s|<br>/g, "")) { out += dedans; continue; }
+      if (tag === "SPAN" && n.getAttribute("style") && !n.getAttribute("class")) { out += dedans; continue; }
+      attrs = "";
+      if (tag === "A") {
+        h = lienSur(n.getAttribute("href"));
+        if (!h) { out += dedans; continue; }
+        attrs = ' href="' + h + '"';
+        if (n.getAttribute("target") === "_blank" || /^https?:/.test(h)) attrs += ' target="_blank" rel="noopener"';
+      }
+      c = (n.getAttribute("class") || "").replace(/[^a-zA-Z0-9 _-]/g, "").replace(/ +/g, " ").trim();
+      if (c) attrs += ' class="' + c + '"';
+      out += "<" + tag.toLowerCase() + attrs + ">" + dedans + "</" + tag.toLowerCase() + ">";
+    }
+    return out;
+  }
+  function canon(noeud) {
+    return serie(noeud).replace(/ {2,}/g, " ").replace(/^(?: |<br>)+|(?: |<br>)+$/g, "");
+  }
+  function nettoyer(html) {
+    var t = document.createElement("template");
+    t.innerHTML = String(html == null ? "" : html);
+    return canon(t.content);
+  }
+
+  function poserTextes() {
+    $$("[data-e]").forEach(function (el) {
+      if (el.isContentEditable) return;
+      var l = lignesTextes[el.getAttribute("data-e")];
+      if (!l) {       /* la modification a été retirée : retour au texte de la page */
+        if (el.homeliaOrigine != null && canon(el) !== el.homeliaOrigine) el.innerHTML = el.homeliaOrigine;
+        return;
+      }
+      if (el.homeliaOrigine == null) el.homeliaOrigine = canon(el);
+      var propre = nettoyer(l.html);
+      if (propre && propre !== canon(el)) el.innerHTML = propre;
+    });
+  }
+
+  function memoriserTextes() {
+    try {
+      if (Object.keys(lignesTextes).length) localStorage.setItem(MEMO, JSON.stringify(lignesTextes));
+      else localStorage.removeItem(MEMO);
+    } catch (e) { /* navigation privée : on s'en passe */ }
+  }
+
+  async function lireTextes(force) {
+    if (!actif || !$("[data-e]")) return;
+    /* tant que la table n'existe pas, on ne la redemande pas à chaque page */
+    try { if (!force && sessionStorage.getItem("homelia-textes-absents")) return; } catch (e) { /* idem */ }
+    var r;
+    try { r = await db.from("textes").select("page,cle,html,origine").in("page", [PAGE, "*"]); }
+    catch (e) { return; }
+    if (r.error) {
+      try { sessionStorage.setItem("homelia-textes-absents", "1"); } catch (e) { /* idem */ }
+      return;
+    }
+    try { sessionStorage.removeItem("homelia-textes-absents"); } catch (e) { /* idem */ }
+    lignesTextes = {};
+    (r.data || []).forEach(function (l) { lignesTextes[l.cle] = { html: l.html, origine: l.origine }; });
+    memoriserTextes();
+    poserTextes();
+  }
+
+  function appliquerTextes() {
+    if (!$("[data-e]")) return;
+    try {
+      var memo = JSON.parse(localStorage.getItem(MEMO) || "null");
+      if (memo && typeof memo === "object") { lignesTextes = memo; poserTextes(); }
+    } catch (e) { /* mémoire illisible : on attend la base */ }
+    lireTextes(false);
+  }
+
+  /* L'outil de modification n'est chargé que pour un compte responsable. Son
+     adresse est dans la page (<link rel="edition">), tenue à jour par
+     versionner.mjs comme celle des autres fichiers. */
+  function chargerEdition() {
+    var l = $('link[rel="edition"]');
+    if (!l || !estResponsable() || $("script[data-edition]")) return;
+    var s = document.createElement("script");
+    s.src = l.getAttribute("href");
+    s.setAttribute("data-edition", "");
+    document.head.appendChild(s);
+  }
+
   async function init() {
+    appliquerTextes();
     if (!actif) { majEntete(); prevenir(); return; }
     /* Si le réseau ne répond pas, on n'attend pas indéfiniment : la page doit
        s'afficher, quitte à considérer le visiteur comme déconnecté. */
@@ -207,6 +336,7 @@ window.Homelia = (function () {
     }
     majEntete();
     prevenir();
+    chargerEdition();
     reprendreAnnonces().then(activerFavoris);
     db.auth.onAuthStateChange(async function (evenement, s) {
       if (evenement === "PASSWORD_RECOVERY") recuperation = true;
@@ -214,6 +344,7 @@ window.Homelia = (function () {
       await chargerProfil();
       majEntete();
       prevenir();
+      chargerEdition();
       activerFavoris();
     });
   }
@@ -437,6 +568,12 @@ window.Homelia = (function () {
     envoyerMessage: envoyerMessage, mesMessages: mesMessages, tousLesMessages: tousLesMessages,
     connexion: connexion, inscription: inscription, motDePasseOublie: motDePasseOublie,
     deconnexion: deconnexion, majCompte: majCompte,
+    textes: {
+      page: PAGE, canon: canon, nettoyer: nettoyer, lien: lienPermis,
+      lignes: function () { return lignesTextes; },
+      relire: function () { return lireTextes(true); },
+      retenir: function (cle, html, origine) { lignesTextes[cle] = { html: html, origine: origine }; memoriserTextes(); }
+    },
     echappe: echappe, date: date, $: $, $$: $$
   };
 })();

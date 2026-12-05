@@ -121,6 +121,10 @@ remplace pas l'ancien site tant que l'équipe Homelia n'a pas validé ».
   tournures réécrites, titres et descriptions pour Google, Bretagne citée
   partout, « 30 à 50 % » partout, formulaire de rappel en trois champs,
   bouton « Être rappelé avec ce résultat » sous le simulateur.
+- **Fait, en attente de son réglage** : le mode « Modifier cette page » pour
+  les comptes responsables (voir plus bas). Il ne s'active qu'une fois
+  `supabase/correctif-04-textes.sql` passé dans l'éditeur SQL de Supabase :
+  c'est lui qui le fait, ne pas toucher à la base à sa place.
 - **Ne pas faire sans son feu vert** : la bascule du nom de domaine
   homelia-accession.fr vers ce site (DNS chez WordPress.com, e-mails
   Microsoft 365 à ne pas toucher). Il attend l'accord de l'équipe Homelia.
@@ -160,6 +164,25 @@ Autres points ouverts, signalés mais non tranchés :
   intermédiaires (1 000 à 1 240 px) quand l'en-tête change.
 - Messages de commit en français, qui disent ce qui change pour le visiteur
   et pourquoi.
+
+## Textes modifiables depuis un compte admin
+
+- Un compte « responsable » connecté a, en bas de chaque page, un bouton
+  « Modifier cette page » : clic sur un texte, modification sur place,
+  « Enregistrer ». Le texte est rangé dans la table `textes` de Supabase,
+  affiché aussitôt à tous par `app.js`, puis recopié dans les pages toutes
+  les heures par une tâche GitHub (`.github/workflows/textes.yml`).
+- Chaque texte modifiable porte un repère `data-e` posé par
+  `node outils/textes-modifiables.mjs` (détails dans `outils/LISEZMOI.md`).
+  **Ne jamais retirer ni renuméroter un `data-e`.** Relancer le script après
+  l'ajout d'une page ou d'un bloc.
+- **Avant de réécrire un texte dans une page**, lancer
+  `node outils/textes-modifiables.mjs --liste` : si ce texte a été modifié
+  depuis l'admin, c'est la version de la base qui s'affiche. Lui dire alors
+  de le changer lui-même avec le bouton, plutôt que de modifier le fichier.
+- Textes seulement : les images, l'en-tête, le pied de page, les annonces
+  (onglet Annonces de l'admin), les simulateurs et les tableaux de plafonds
+  ne se modifient pas par ce bouton.
 
 ## Articles et référencement
 

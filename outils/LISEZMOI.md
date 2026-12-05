@@ -193,6 +193,46 @@ reprennent l'en-tête et le pied de `actualites.html`), `seo-2026-12.mjs` et
 Le script signale toute description de plus de 160 caractères et tout tiret
 long qui resterait sur une page.
 
+## textes-modifiables.mjs et le bouton « Modifier cette page »
+
+Un compte « responsable » connecté voit, en bas de chaque page, un bouton
+« Modifier cette page ». Il clique sur un texte, le change sur place (gras,
+italique, lien, retour au texte d'origine), puis enregistre. Trois pièces :
+
+- `supabase/correctif-04-textes.sql`, à passer une fois dans Supabase : la
+  table `textes` (lisible par tous, modifiable par les seuls responsables) et
+  son journal `textes_journal`, qui garde chaque version ;
+- `assets/js/edition.js`, l'outil, chargé seulement pour un responsable ;
+  `assets/js/app.js` pose les textes modifiés pour tous les visiteurs ;
+- ce script, qui donne à chaque texte modifiable un repère stable
+  (`data-e="t12"`) et recopie les textes modifiés dans les pages.
+
+    node outils/textes-modifiables.mjs             marque les textes (idempotent)
+    node outils/textes-modifiables.mjs --essai     dit ce qui serait marqué
+    node outils/textes-modifiables.mjs --liste     les textes modifiés en ligne
+    node outils/textes-modifiables.mjs --recopier  les écrit dans les pages
+
+**Après l'ajout d'une page ou d'un bloc de texte, relancer le marquage**, puis
+`articles.mjs`, `seo-2026-12.mjs` et `versionner.mjs`. Un repère posé ne
+change plus : ne jamais renuméroter ni retirer un `data-e` à la main, la
+modification enregistrée ne retrouverait plus son texte.
+
+Ne sont pas modifiables de cette façon : les cartes d'annonce (espace admin,
+onglet Annonces), les simulateurs, les tableaux de plafonds et leur note, les
+formulaires, l'en-tête, le pied de page, les articles, les numéros de
+téléphone et les crédits de carte. Le bandeau de fin « Parlons de votre
+projet » porte des repères communs (`c1`, `c2`…) : le changer sur une page le
+change sur toutes celles qui l'affichent.
+
+La recopie tourne toutes les heures sur GitHub
+(`.github/workflows/textes.yml`) et ne publie que s'il y a du nouveau. Seule
+forme acceptée pour un texte, vérifiée dans le navigateur, dans la base et à
+la recopie : texte, gras, italique, lien, retour à la ligne.
+
+**Avant de réécrire un texte dans une page**, regarder `--liste` : tant que la
+ligne d'un texte existe dans la table `textes`, c'est elle qui s'affiche, même
+si le fichier dit autre chose.
+
 ## serveur.mjs
 
 Pour regarder le site sur son ordinateur avant de pousser :
