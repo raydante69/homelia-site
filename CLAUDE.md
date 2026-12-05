@@ -166,8 +166,16 @@ Autres points ouverts, signalés mais non tranchés :
 - Drancy (Île-de-France) : pas de grille de plafonds francilienne ; le
   simulateur renvoie vers l'équipe au lieu de calculer.
 - Existe-t-il une grille « standard » plus basse pour les zones A et B1 ?
-- Mentions légales : champs entre crochets à compléter (RCS, carte
-  professionnelle, assurance, etc.).
+- Mentions légales : complétées le 06/12/2026 depuis l'annuaire officiel des
+  entreprises (SAS, RCS Lyon, TVA FR18 944 647 403, directeur de la
+  publication = président de Héloge, présidente de Homelia, adresse Vercel).
+  Restent entre crochets, à fournir par Homelia : capital social, carte
+  professionnelle, garantie financière, assurance RC pro, médiateur.
+- Inscription : si l'e-mail de confirmation ne part pas, c'est un réglage
+  Supabase (Authentication : SMTP personnalisé, Site URL et Redirect URLs),
+  pas le code. Il le fait lui-même.
+- Le bouton de compte d'un responsable connecté s'appelle « Configuration »
+  (et la page admin aussi), à sa demande du 06/12/2026.
 
 ## Méthode de travail
 

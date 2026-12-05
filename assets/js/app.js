@@ -359,7 +359,7 @@ window.Homelia = (function () {
       el.style.visibility = "";
       if (session) {
         var nom = (profil && profil.nom) || session.user.email.split("@")[0];
-        libelle.textContent = estResponsable() ? "Administration" : "Mon espace";
+        libelle.textContent = estResponsable() ? "Configuration" : "Mon espace";
         el.href = estResponsable() ? "/admin.html" : "/espace.html";
         el.title = nom;
       } else {
@@ -487,7 +487,12 @@ window.Homelia = (function () {
   /* ---------------- authentification ---------------- */
   async function connexion(email, mdp) { return await db.auth.signInWithPassword({ email: email, password: mdp }); }
   async function inscription(email, mdp, nom, tel) {
-    return await db.auth.signUp({ email: email, password: mdp, options: { data: { nom: nom, telephone: tel } } });
+    /* emailRedirectTo : le lien de confirmation ramène sur ce site, et non
+       sur l'adresse réglée par défaut dans Supabase (06/12/2026). */
+    return await db.auth.signUp({ email: email, password: mdp, options: {
+      data: { nom: nom, telephone: tel },
+      emailRedirectTo: location.origin + "/connexion.html"
+    } });
   }
   async function motDePasseOublie(email) {
     return await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/connexion.html?reinit=1" });

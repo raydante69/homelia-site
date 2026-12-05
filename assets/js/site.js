@@ -625,8 +625,30 @@
   $$("[data-carte]").forEach(window.homeliaCarte);
 
   /* ---- plaquette : mise en page d'impression du navigateur ---- */
+  /* Les images en bas de fiche (plan de masse, carte) ne se chargent qu'au
+     défilement : sans cela, la plaquette imprimait un cadre vide quand on
+     cliquait sans avoir descendu la page (06/12/2026). On les charge toutes,
+     on attend qu'elles soient prêtes (4 s au plus), puis on imprime. */
+  function imagesPretes() {
+    var attente = $$("main img").map(function (im) {
+      if (im.loading === "lazy") im.loading = "eager";
+      if (im.complete && im.naturalWidth) return Promise.resolve();
+      return new Promise(function (ok) {
+        im.addEventListener("load", ok, { once: true });
+        im.addEventListener("error", ok, { once: true });
+      });
+    });
+    return Promise.race([
+      Promise.all(attente),
+      new Promise(function (ok) { setTimeout(ok, 4000); })
+    ]);
+  }
+  window.addEventListener("beforeprint", imagesPretes);
   $$("[data-imprimer]").forEach(function (b) {
-    b.addEventListener("click", function () { window.print(); });
+    b.addEventListener("click", function () {
+      b.disabled = true;
+      imagesPretes().then(function () { b.disabled = false; window.print(); });
+    });
   });
   /* Une même photo figure parfois deux fois dans une fiche (en tête, puis
      près du texte) : sur la plaquette, elle ne s'imprime qu'une fois. */

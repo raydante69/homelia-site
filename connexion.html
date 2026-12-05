@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8cdace94">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
-<script src="/assets/js/app.js?v=105e41a1" defer></script>
+<script src="/assets/js/app.js?v=16d36f2c" defer></script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Connexion","item":"https://www.homelia-accession.fr/connexion.html"}]}</script>
 </head>
 <body>
@@ -150,6 +150,16 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(apresConnexion, 900);
   });
 
+  /* Messages de Supabase traduits pour le visiteur (06/12/2026). */
+  function enFrancais(m) {
+    m = m || "";
+    if (/rate limit/i.test(m)) return "trop d'e-mails envoyés en peu de temps. Réessayez dans une heure ou appelez-nous au 04 65 84 87 11.";
+    if (/already registered|already exists/i.test(m)) return "un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié ».";
+    if (/sending|smtp|confirmation (e-?mail|mail)/i.test(m)) return "l'e-mail de confirmation n'a pas pu partir. Appelez-nous au 04 65 84 87 11.";
+    if (/password/i.test(m)) return "le mot de passe doit contenir au moins 6 caractères.";
+    if (/invalid.*email|email.*invalid/i.test(m)) return "l'adresse e-mail n'est pas valide.";
+    return m;
+  }
   $("#f-connexion").addEventListener("submit", async function (e) {
     e.preventDefault();
     var r = await H.connexion($("#c-email").value.trim(), $("#c-mdp").value);
@@ -159,7 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
     e.preventDefault();
     if (!$("#i-rgpd").checked) { dire("Merci d'accepter la politique de confidentialité.", false); return; }
     var r = await H.inscription($("#i-email").value.trim(), $("#i-mdp").value, $("#i-nom").value.trim(), $("#i-tel").value.trim());
-    if (r.error) dire("Création impossible : " + r.error.message, false);
+    if (r.error) dire("Création impossible : " + enFrancais(r.error.message), false);
     else dire("Compte créé. Vérifiez votre boîte mail pour confirmer votre adresse, puis connectez-vous.", true);
   });
   $("#oubli").addEventListener("click", async function (e) {
@@ -167,7 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var email = $("#c-email").value.trim();
     if (!email) { dire("Indiquez d'abord votre adresse e-mail.", false); return; }
     var r = await H.motDePasseOublie(email);
-    dire(r.error ? "Envoi impossible : " + r.error.message : "Un lien de réinitialisation vous a été envoyé.", !r.error);
+    dire(r.error ? "Envoi impossible : " + enFrancais(r.error.message) : "Un lien de réinitialisation vous a été envoyé.", !r.error);
   });
 });
 </script>
@@ -215,6 +225,6 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=df79256c" defer></script>
+<script src="/assets/js/site.js?v=b7f72f37" defer></script>
 </body>
 </html>
