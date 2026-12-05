@@ -5,15 +5,315 @@
   "headers": [
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
+    },
+    {
+      "source": "/(outils|supabase|.claude)/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/about-1",
+      "destination": "/nous-connaitre.html",
+      "permanent": true
+    },
+    {
+      "source": "/nous-connaitre",
+      "destination": "/nous-connaitre.html",
+      "permanent": true
+    },
+    {
+      "source": "/nos-services",
+      "destination": "/accompagnement.html",
+      "permanent": true
+    },
+    {
+      "source": "/pour-l-acquéreur",
+      "destination": "/accompagnement.html",
+      "permanent": true
+    },
+    {
+      "source": "/pour-l-acqu%C3%A9reur",
+      "destination": "/accompagnement.html",
+      "permanent": true
+    },
+    {
+      "source": "/pour-les-promoteurs",
+      "destination": "/promoteurs.html",
+      "permanent": true
+    },
+    {
+      "source": "/contactez-nous",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/guide-du-brs",
+      "destination": "/guide-du-brs.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/actualites.html",
+      "permanent": true
+    },
+    {
+      "source": "/properties",
+      "destination": "/programmes.html",
+      "permanent": true
+    },
+    {
+      "source": "/properties-1",
+      "destination": "/programmes.html",
+      "permanent": true
+    },
+    {
+      "source": "/mentions-légales",
+      "destination": "/mentions-legales.html",
+      "permanent": true
+    },
+    {
+      "source": "/mentions-l%C3%A9gales",
+      "destination": "/mentions-legales.html",
+      "permanent": true
+    },
+    {
+      "source": "/politique-de-confidentialité",
+      "destination": "/confidentialite.html",
+      "permanent": true
+    },
+    {
+      "source": "/politique-de-confidentialit%C3%A9",
+      "destination": "/confidentialite.html",
+      "permanent": true
+    },
+    {
+      "source": "/politique-de-cookies",
+      "destination": "/cookies.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-communay-brs",
+      "destination": "/programmes/communay.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-lescheres-côme-brs",
+      "destination": "/programmes/les-cheres.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-lescheres-c%C3%B4me-brs",
+      "destination": "/programmes/les-cheres.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-gleizé-brs",
+      "destination": "/programmes/gleize.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-gleiz%C3%A9-brs",
+      "destination": "/programmes/gleize.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-st-julien-brs",
+      "destination": "/programmes/saint-julien.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-savigneux-brs",
+      "destination": "/programmes/savigneux.html",
+      "permanent": true
+    },
+    {
+      "source": "/logement-frans-brs",
+      "destination": "/programmes/frans.html",
+      "permanent": true
+    },
+    {
+      "source": "/logement-bourg-saint-chrstophe-brs",
+      "destination": "/programmes/bourg-saint-christophe.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-coublevie-brs",
+      "destination": "/programmes/coublevie.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-bassens-brs",
+      "destination": "/programmes/bassens.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-la-chapelle-de-guinchay-brs",
+      "destination": "/programmes/la-chapelle-de-guinchay.html",
+      "permanent": true
+    },
+    {
+      "source": "/logementsbrsdrancy",
+      "destination": "/programmes/drancy.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-throrigné-fouillard-brs",
+      "destination": "/programmes/thorigne-fouillard.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-throrign%C3%A9-fouillard-brs",
+      "destination": "/programmes/thorigne-fouillard.html",
+      "permanent": true
+    },
+    {
+      "source": "/brs-morancé-69",
+      "destination": "/territoires/rhone.html",
+      "permanent": true
+    },
+    {
+      "source": "/brs-moranc%C3%A9-69",
+      "destination": "/territoires/rhone.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-morancé-69",
+      "destination": "/territoires/rhone.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-moranc%C3%A9-69",
+      "destination": "/territoires/rhone.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-chasselay-69",
+      "destination": "/territoires/rhone.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/pouvoir-d-achat-immobilier-un-décrochage-de-moins-en-moins-silencieux",
+      "destination": "/actualites/pouvoir-achat-immobilier-decrochage.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/pouvoir-d-achat-immobilier-un-d%C3%A9crochage-de-moins-en-moins-silencieux",
+      "destination": "/actualites/pouvoir-achat-immobilier-decrochage.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/qu-est-ce-que-le-bail-réel-solidaire-brs",
+      "destination": "/actualites/qu-est-ce-que-le-bail-reel-solidaire.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/qu-est-ce-que-le-bail-r%C3%A9el-solidaire-brs",
+      "destination": "/actualites/qu-est-ce-que-le-bail-reel-solidaire.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/comment-devenir-propriétaire-avec-un-petit-budget-grâce-au-bail-réel-solidaire-brs",
+      "destination": "/actualites/devenir-proprietaire-petit-budget.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/comment-devenir-propri%C3%A9taire-avec-un-petit-budget-gr%C3%A2ce-au-bail-r%C3%A9el-solidaire-brs",
+      "destination": "/actualites/devenir-proprietaire-petit-budget.html",
+      "permanent": true
+    },
+    {
+      "source": "/programmes",
+      "destination": "/programmes.html",
+      "permanent": true
+    },
+    {
+      "source": "/eligibilite",
+      "destination": "/eligibilite.html",
+      "permanent": true
+    },
+    {
+      "source": "/accompagnement",
+      "destination": "/accompagnement.html",
+      "permanent": true
+    },
+    {
+      "source": "/actualites",
+      "destination": "/actualites.html",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/promoteurs",
+      "destination": "/promoteurs.html",
+      "permanent": true
+    },
+    {
+      "source": "/confidentialite",
+      "destination": "/confidentialite.html",
+      "permanent": true
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html",
+      "permanent": true
+    },
+    {
+      "source": "/mentions-legales",
+      "destination": "/mentions-legales.html",
+      "permanent": true
+    },
+    {
+      "source": "/plan-du-site",
+      "destination": "/plan-du-site.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/:reste*",
+      "destination": "/actualites.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog/:reste*",
+      "destination": "/actualites.html",
+      "permanent": true
+    },
+    {
+      "source": "/properties/:reste*",
+      "destination": "/programmes.html",
+      "permanent": true
     }
   ]
 }

@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 const RACINE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 process.chdir(RACINE);
-const PAGES = execFileSync("git", ["ls-files", "*.html"]).toString().split(/\s+/).filter(Boolean);
+const PAGES = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", "*.html"]).toString().split(/\s+/).filter(Boolean);
 const REF = /((?:href|src)=")(\/assets\/[^"?#]+)(?:\?v=[0-9a-f]*)?(")/g;
 const TEXTE = /\.(css|js|mjs|json|svg|txt|md|html|xml)$/i;
 const empreintes = new Map();

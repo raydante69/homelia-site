@@ -119,3 +119,45 @@ Idempotent. À relancer, suivi de `versionner`, après l'ajout d'une page
 écrite sur l'ancien modèle :
 
     node outils/retouches-2026-12.mjs
+
+## articles.mjs, photo-article.mjs et le dossier articles/
+
+Les pages d'actualité ne s'écrivent plus à la main. Leur source est dans
+`outils/articles/` :
+
+- `articles.json` : la liste (titre, chapeau, date, photo, requête visée) ;
+- `<slug>.htm` : le texte de chaque article ;
+- `calendrier.md` : les sujets à venir, un par semaine.
+
+`node outils/articles.mjs` refait chaque page d'article, la liste de la page
+Actualités, le plan du site et le sitemap, puis relance les empreintes.
+`node outils/articles.mjs --verifier` contrôle sans rien écrire. Un nouvel
+article qui ne respecte pas les règles (700 mots au moins, deux sources
+officielles en lien, trois liens internes, photo créditée, aucune tournure
+« de machine ») bloque la fabrication.
+
+`node outils/photo-article.mjs <image> actu-nom.jpg "<auteur>" "<page>"`
+télécharge une vraie photo d'Unsplash ou de Pexels au bon format et l'inscrit
+dans `assets/img/CREDITS.md`.
+
+La marche à suivre complète, utilisée par la tâche planifiée de chaque
+semaine, est dans `.claude/skills/article-hebdo/SKILL.md`.
+
+## seo-2026-12.mjs
+
+Réglages de référencement invisibles pour le visiteur : données structurées
+(Homelia, fil d'Ariane, questions fréquentes), image de partage propre à
+chaque programme, page d'erreur et fiche « annonce » sorties de Google, dates
+du sitemap. Idempotent : à relancer après l'ajout d'une page.
+
+    node outils/seo-2026-12.mjs
+
+Les redirections des adresses de l'ancien site Wix vers les nouvelles pages
+sont dans `vercel.json` (`redirects`). Chaque adresse accentuée y figure deux
+fois : telle qu'on la lit, et telle que le navigateur l'envoie.
+
+## serveur.mjs
+
+Pour regarder le site sur son ordinateur avant de pousser :
+
+    node outils/serveur.mjs      puis ouvrir http://127.0.0.1:4173

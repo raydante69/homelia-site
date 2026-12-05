@@ -141,3 +141,20 @@ Autres points ouverts, signalés mais non tranchés :
   intermédiaires (1 000 à 1 240 px) quand l'en-tête change.
 - Messages de commit en français, qui disent ce qui change pour le visiteur
   et pourquoi.
+
+## Articles et référencement
+
+- **Les pages d'actualité sont fabriquées**, jamais écrites à la main : source
+  dans `outils/articles/` (`articles.json`, un `<slug>.htm` par article),
+  fabrication par `node outils/articles.mjs` (voir `outils/LISEZMOI.md`).
+  Modifier `actualites/*.html` directement ne sert à rien : la fabrication
+  suivante écrase.
+- **Un article par semaine**, publié par une tâche planifiée qui suit
+  `.claude/skills/article-hebdo/SKILL.md` et le calendrier
+  `outils/articles/calendrier.md`. Personne ne relit avant publication : le
+  contrôle de `articles.mjs` (sources officielles, longueur, photo créditée,
+  tournures interdites) ne doit jamais être assoupli.
+- Les adresses de l'ancien site Wix sont redirigées dans `vercel.json`. Toute
+  page renommée ou supprimée y reçoit sa redirection.
+- Après l'ajout d'une page ou d'un programme : `node outils/seo-2026-12.mjs`
+  (données structurées, image de partage, sitemap).

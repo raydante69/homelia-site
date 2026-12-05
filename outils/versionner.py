@@ -15,7 +15,7 @@ import hashlib, io, os, re, subprocess
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RACINE)
-PAGES = subprocess.check_output(["git", "ls-files", "*.html"]).decode().split()
+PAGES = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*.html"]).decode().split()
 REF = re.compile(r'((?:href|src)=")(/assets/[^"?#]+)(?:\?v=[0-9a-f]*)?(")')
 empreintes = {}
 

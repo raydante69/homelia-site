@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "pouvoir-achat-immobilier-decrochage",
+    "titre": "Pouvoir d'achat immobilier : un décrochage de moins en moins silencieux",
+    "chapeau": "En quelques années, l'accession à la propriété est passée du statut de projet de vie à celui de parcours d'obstacles pour de nombreux ménages.",
+    "date": "2026-02-20",
+    "image": "actu-pouvoir-achat.jpg",
+    "alt": "Pouvoir d'achat immobilier : un décrochage de moins en moins silencieux",
+    "largeur": 1200,
+    "hauteur": 760,
+    "illustration": true,
+    "ancien": true
+  },
+  {
+    "slug": "qu-est-ce-que-le-bail-reel-solidaire",
+    "titre": "Qu'est-ce que le Bail Réel Solidaire (BRS) ?",
+    "chapeau": "Un dispositif d'accession immobilière qui dissocie la propriété du terrain de celle du logement, et rend l'achat accessible aux ménages à revenus modestes.",
+    "date": "2025-06-09",
+    "maj": "2025-06-12",
+    "image": "actu-brs.jpg",
+    "alt": "Qu'est-ce que le Bail Réel Solidaire (BRS) ?",
+    "largeur": 1200,
+    "hauteur": 760,
+    "ancien": true
+  },
+  {
+    "slug": "devenir-proprietaire-petit-budget",
+    "titre": "Comment devenir propriétaire avec un petit budget grâce au Bail Réel Solidaire",
+    "chapeau": "Prix au m² qui a doublé en dix ans, apport exigé, concurrence féroce : le BRS est une des rares réponses viables à la crise du logement.",
+    "date": "2025-06-02",
+    "image": "actu-petit-budget.jpg",
+    "alt": "Comment devenir propriétaire avec un petit budget grâce au Bail Réel Solidaire",
+    "largeur": 1200,
+    "hauteur": 760,
+    "ancien": true
+  }
+]
