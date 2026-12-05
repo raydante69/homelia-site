@@ -93,3 +93,29 @@ département isolé dans les cartes (masqué sur les petites cartes mobiles),
 connaître. Idempotent.
 
     python3 outils/mobile-2026-10.py
+
+## versionner.mjs
+
+Le même travail que `versionner.py`, pour les postes où Python n'est pas
+installé (il faut seulement Node). Les deux donnent les mêmes empreintes :
+
+    node outils/versionner.mjs
+
+## retouches-2026-12.mjs
+
+Retouches du 05/12, décidées par Homelia après la relecture de septembre :
+
+- plus aucun mot en italique doré dans les titres (la police Fraunces n'est
+  plus chargée : une seule police sur tout le site) ;
+- A1 — la redevance de 1,15 €/m² n'est plus présentée comme générale : le
+  chiffre clé de l'accueil devient « 5,5 % de TVA, au lieu de 20 % » et le
+  texte précise que la redevance est fixée par l'OFS pour chaque programme ;
+- A2 — « vous le louez » retiré de la réponse « Suis-je vraiment
+  propriétaire ? » (accueil et guide) ;
+- A4 — durée du crédit du simulateur limitée à 25 ans ;
+- vraie photo sur la page Nous connaître (voir `assets/img/CREDITS.md`).
+
+Idempotent. À relancer, suivi de `versionner`, après l'ajout d'une page
+écrite sur l'ancien modèle :
+
+    node outils/retouches-2026-12.mjs

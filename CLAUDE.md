@@ -38,8 +38,12 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
 
 ## Décisions de design (ne pas revenir dessus sans qu'il le demande)
 
-- **Une seule police**, Schibsted Grotesk. Fraunces italique uniquement pour
-  les deux ou trois mots d'accent (`<em class="it">`, ex. « au juste prix »).
+- **Une seule police**, Schibsted Grotesk, et rien d'autre. Les mots d'accent
+  en italique doré (Fraunces) ont été retirés le 05/12/2026 : il y voyait la
+  marque d'un site « fait par une IA ». Ne pas en remettre.
+- **Uniquement de vraies photos**, jamais d'image générée par une IA. Chaque
+  photo ajoutée est notée dans `assets/img/CREDITS.md` (source, auteur,
+  licence).
 - Fond beige `--fond` (#F2EDE4), bleu nuit `--deep`, sable `--sand`, ciel `--ciel`.
 - **En-tête** : bandeau bleu nuit pleine largeur, logo blanc à 41 px de haut
   (il a refusé un logo plus grand), liens en graisse normale centrés,
@@ -61,6 +65,11 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   fermées à l'arrivée, titre et bouton qui restent à l'écran.
 - **Cartes d'annonce** : icône maison/appartement, nom et commune, pastilles,
   photo avec le prix en bulle en bas à droite. Deux par ligne sur téléphone.
+  Elles sont nettement séparées (30 px entre les lignes, fin contour gris) :
+  il les trouvait « trop collées » sur le fond beige.
+- **Carrousels** (annonces de l'accueil et bandes de cartes) : on peut les
+  faire glisser à la souris en restant appuyé, et au doigt. Le glissement
+  s'arrête dès que le bouton est relâché (bogue corrigé le 05/12/2026).
 - Listes déroulantes compactes maison (`.choix`, dans `site.js`) à la place
   des listes natives, pour les filtres et le « Programme visé ».
 - Champs, listes et choix du contenu s'animent au clic ; jamais l'en-tête,
@@ -80,23 +89,27 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   les montants sont aussi dans `assets/js/site.js` : garder les deux identiques.
 - **Durée du bail : 99 ans, renouvelable.**
 - Redevance du 16 Télégraphe (Communay) : 1,15 €/m² habitable par mois.
+  **La redevance varie selon l'OFS et le programme** : ne jamais la présenter
+  comme un chiffre général (décision A1 du 05/12/2026). Le chiffre clé de
+  l'accueil est « 5,5 % de TVA, au lieu de 20 % ».
+- En BRS on ne loue pas son logement : ne pas écrire « vous le louez »
+  (décision A2).
+- **Durée du crédit dans les simulateurs : 25 ans au maximum** (décision A4).
+- Le mot « Programmes » reste dans le menu (décision B8).
 
 ## En attente de sa décision — ne pas modifier sans accord
 
 Relecture du 15/09/2026 (analyse détaillée :
-https://claude.ai/artifact/14W1uYwx8W3hRgE8ijuk4F). Les parties C, D, E et
-A3, A5, D1 sont faites. Restent, **en attente de sa confirmation** :
+https://claude.ai/artifact/14W1uYwx8W3hRgE8ijuk4F). Les parties A, C, D, E
+et B8 sont faites (A1, A2, A4 et B8 tranchés le 05/12/2026). Reste, **en
+attente de son choix** :
 
-- A1 — Redevance de 1,15 €/m² présentée comme générale sur l'accueil (chiffre
-  clé et encart du mécanisme) alors qu'elle varie selon l'OFS et le programme.
-- A2 — FAQ « Suis-je vraiment propriétaire ? » (accueil et guide) : « vous le
-  louez » est à retirer.
-- A4 — Durée du crédit dans le simulateur : maximum 25 ans (aujourd'hui 30).
 - B1 à B7 — Formulations : « Un dispositif complexe, rendu simple », « Où
   passe la différence de prix » et son sous-texte, « expliqué sans jargon »
   (guide), « Où nous intervenons », « Où se situe [programme] », « Combien
   coûte [programme] par mois ? », première phrase de la page Éligibilité.
-- B8 — Garder ou non le mot « Programmes » dans le menu.
+  Des propositions lui ont été faites le 05/12/2026 : appliquer seulement
+  celles qu'il retient.
 
 Autres points ouverts, signalés mais non tranchés :
 
@@ -115,9 +128,10 @@ Autres points ouverts, signalés mais non tranchés :
 ## Méthode de travail
 
 - **Après toute modification d'un fichier de `assets/`** (CSS, JS, image) :
-  `python3 outils/versionner.py`. `vercel.json` fait garder ces fichiers un an
-  par les navigateurs ; sans nouvelle empreinte (`?v=…`), les visiteurs
-  garderaient l'ancienne version.
+  `python3 outils/versionner.py`, ou `node outils/versionner.mjs` sur un poste
+  sans Python (son ordinateur Windows n'a que Node) : même résultat.
+  `vercel.json` fait garder ces fichiers un an par les navigateurs ; sans
+  nouvelle empreinte (`?v=…`), les visiteurs garderaient l'ancienne version.
 - Une modification répétée sur beaucoup de pages se fait par un script
   idempotent dans `outils/`, documenté dans `outils/LISEZMOI.md` (voir les
   scripts existants). Le relancer deux fois ne doit rien changer.

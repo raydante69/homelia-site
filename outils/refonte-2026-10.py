@@ -5,8 +5,8 @@ Le générateur d'origine n'existe plus : ce script transforme directement les
 fichiers HTML. Il est idempotent — le relancer sur des pages déjà
 transformées ne change rien.
 
-  1. une seule police de texte (Schibsted Grotesk), Fraunces gardée pour
-     les mots en relief
+  1. une seule police de texte (Schibsted Grotesk) ; Fraunces, gardée un
+     temps pour les mots en relief, a été retirée en décembre 2026
   2. un seul rythme vertical : les marges intérieures posées à la main sur
      chaque section disparaissent
   3. un seul style de titre de section, et une tête à deux colonnes
@@ -28,7 +28,7 @@ def compter(cle, n=1):
 # ───────────────────────────── 1. la police ──────────────────────────────
 POLICES_ANC = re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*">')
 POLICES = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?'
-           'family=Schibsted+Grotesk:wght@400..800&amp;family=Fraunces:ital,opsz,wght@1,9..144,400&amp;display=swap">')
+           'family=Schibsted+Grotesk:wght@400..800&amp;display=swap">')
 
 # ───────────────────────── 4. la carte d'annonce ─────────────────────────
 TYPE = {  # maison ou appartement, d'après la fiche de chaque programme

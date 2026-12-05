@@ -1,0 +1,9 @@
+# Fins de ligne identiques sur tous les postes (Windows compris) : sans cela
+# les scripts de outils/ et les empreintes « ?v= » diffèrent d'un poste à l'autre.
+* text=auto eol=lf
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.ico binary
+*.woff2 binary

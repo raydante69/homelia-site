@@ -2,8 +2,8 @@
    Homelia — feuille de styles principale
 
    Une seule famille de caractères pour tout le texte : Schibsted Grotesk.
-   Fraunces n'intervient que sur les deux ou trois mots mis en relief dans
-   un grand titre, jamais ailleurs.
+   Plus aucun mot en italique doré dans les titres (retiré en décembre 2026 :
+   l'effet faisait « site généré »).
 
    La page est un fond beige sur lequel se posent des encarts arrondis aux
    couleurs de la marque : marine, sable, ciel, et le blanc des cartes. Les
@@ -52,7 +52,6 @@ h1,h2,h3,h4{ font-family:var(--police); font-weight:700; letter-spacing:-.032em;
   text-wrap:balance; margin:0; }
 h3,h4{ font-weight:650; letter-spacing:-.016em; line-height:1.22; }
 p{ text-wrap:pretty; }
-em.it{ font-family:"Fraunces",Georgia,serif; font-style:italic; font-weight:400; letter-spacing:-.015em; }
 :focus-visible{ outline:2px solid var(--deep2); outline-offset:3px; border-radius:6px; }
 
 .wrap{ width:min(var(--wrap), 100% - 2 * var(--gout)); margin-inline:auto; }
@@ -182,12 +181,14 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 .hero-in{ display:grid; grid-template-columns:1.02fr .98fr; gap:clamp(28px,4.5vw,64px); align-items:center;
   padding-bottom:calc(var(--pad) + 52px); }
 .hero h1{ font-size:clamp(38px,5.4vw,66px); line-height:1; margin:18px 0 20px; letter-spacing:-.04em; }
-.hero h1 em.it{ color:var(--sand); font-size:1.05em; }
 .hero .sub{ color:rgba(255,255,255,.8); font-size:17px; margin:0 0 28px; }
 .hero-cta{ display:flex; gap:10px; flex-wrap:wrap; }
 .hero-visual{ position:relative; }
 .hero-frame{ position:relative; border-radius:24px; overflow:hidden; aspect-ratio:4/3.05;
-  box-shadow:0 30px 60px rgba(8,20,26,.34); background:var(--deep2); }
+  box-shadow:0 30px 60px rgba(8,20,26,.34); background:var(--deep2);
+  /* on peut glisser la photo pour changer d'annonce ; le geste vertical reste à la page */
+  touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.hero-frame img{ -webkit-user-drag:none; }
 .hero-frame .slide{ position:absolute; inset:0; opacity:0; transition:opacity .42s var(--ease); }
 .hero-frame .slide.on{ opacity:1; }
 /* le texte de la diapositive sortante s'efface avant l'arrivée du suivant,
@@ -306,15 +307,21 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 .rail-nav button:hover:not(:disabled){ background:var(--deep); border-color:var(--deep); color:#fff; transform:translateY(-2px); }
 .rail-nav button:active:not(:disabled){ transform:scale(.9); }
 .rail-nav button:disabled{ opacity:.32; cursor:default; }
-.rail{ display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
-  padding:6px 4px 22px; margin:-6px -4px 0; cursor:grab; }
+.rail{ display:flex; gap:22px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none;
+  padding:6px 4px 22px; margin:-6px -4px 0; cursor:grab; user-select:none; -webkit-user-select:none; }
 .rail::-webkit-scrollbar{ display:none; }
+/* on glisse le rail à la souris : ni le lien ni la photo ne partent en glisser-déposer */
+.rail a,.rail img{ -webkit-user-drag:none; }
 .rail.drag{ cursor:grabbing; scroll-snap-type:none; }
+.rail.drag .card{ pointer-events:none; }
 .rail.libre{ scroll-snap-type:none; }
 .rail .card{ flex:0 0 clamp(282px,31.5%,372px); scroll-snap-align:start; }
-.cards{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+/* Les annonces respirent : un vrai espace entre deux cartes, et un filet
+   discret pour que le blanc de la carte se détache du beige de la page. */
+.cards{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:30px 24px; }
 
 .card{ position:relative; display:flex; flex-direction:column; gap:14px; background:var(--paper); border-radius:var(--r-carte);
+  border:1px solid var(--line); box-shadow:0 1px 2px rgba(19,35,43,.04);
   padding:14px; transition:transform .35s var(--ease), box-shadow .35s var(--ease); }
 .card:hover{ transform:translateY(-6px); box-shadow:0 22px 44px rgba(19,35,43,.12); }
 .card:active{ transform:translateY(-2px) scale(.99); transition-duration:.1s; }
@@ -511,7 +518,6 @@ td.num,th.num{ text-align:right; }
 .final::before{ content:""; position:absolute; z-index:-1; width:640px; height:640px; left:50%; top:-70%; transform:translateX(-50%);
   background:radial-gradient(circle, rgba(217,178,124,.22), transparent 60%); }
 .final h2{ font-size:clamp(32px,4.8vw,58px); line-height:1.02; color:#fff; letter-spacing:-.04em; }
-.final h2 em.it{ color:var(--sand); }
 .final p{ color:rgba(234,241,244,.76); max-width:64ch; text-wrap:balance; margin:18px auto 30px; font-size:17px; }
 .final-cta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
 
@@ -1212,7 +1218,7 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   #m-resultat .note{ font-size:12px; margin-top:10px !important; }
 
   /* listes de programmes : deux annonces par ligne, carte resserrée */
-  .cards{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .cards{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; }
   .cards .card{ padding:7px 7px 10px; gap:8px; border-radius:18px; }
   .cards .card-img{ order:-1; margin-top:0; border-radius:12px; aspect-ratio:1/1; }
   .cards .card-tete{ align-items:flex-start; gap:7px; padding:2px 3px 0; }

@@ -125,6 +125,30 @@
       if (perime()) return;
       if (document.hidden) clearTimeout(timer); else restart();
     });
+    /* Glisser la photo, à la souris ou au doigt, passe à l'annonce suivante ou
+       précédente. Le geste vertical reste au défilement de la page
+       (touch-action: pan-y dans la feuille de style). */
+    var gx = null, gFin = 0;
+    rotator.addEventListener("pointerdown", function (e) {
+      if (perime() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (e.target.closest("button")) return;
+      gx = e.clientX;
+    });
+    window.addEventListener("pointerup", function (e) {
+      if (perime() || gx === null) return;
+      var dx = e.clientX - gx;
+      gx = null;
+      if (Math.abs(dx) < 40) return;
+      gFin = Date.now();
+      go(idx + (dx < 0 ? 1 : -1));
+      relancer();
+    });
+    window.addEventListener("pointercancel", function () { gx = null; });
+    rotator.addEventListener("dragstart", function (e) { if (!perime()) e.preventDefault(); });
+    /* le clic qui termine un glissement n'ouvre pas l'annonce */
+    rotator.addEventListener("click", function (e) {
+      if (!perime() && Date.now() - gFin < 400) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     go(0);
     if (reduce) setPaused(true); else restart();
   };
@@ -298,16 +322,52 @@
     window.addEventListener("resize", sync);
     sync();
 
-    var down = false, x0 = 0, l0 = 0, moved = 0;
-    rail.addEventListener("pointerdown", function (e) { down = true; moved = 0; x0 = e.clientX; l0 = rail.scrollLeft; rail.classList.add("drag"); });
-    window.addEventListener("pointerup", function () { if (down) { down = false; rail.classList.remove("drag"); } });
-    rail.addEventListener("pointermove", function (e) {
-      if (!down) return;
-      moved += Math.abs(e.clientX - x0);
+    /* Glisser le rail à la souris. Au doigt, le navigateur fait déjà défiler
+       le rail : on ne s'en mêle pas.
+       À la souris, le navigateur prenait l'appui sur une carte pour un
+       « glisser-déposer » du lien ou de la photo : le rail ne bougeait pas, et
+       comme le relâchement n'était jamais signalé, il suivait ensuite la souris
+       sans qu'on appuie. On refuse donc ce glisser-déposer, et le glissement
+       s'arrête dès que le bouton n'est plus enfoncé, où que soit la souris. */
+    var glisse = false, bouge = false, x0 = 0, l0 = 0, finGlisse = 0, recalage = null;
+    function suivre(e) {
+      if (!glisse) return;
+      if (e.buttons === 0) { lacher(); return; }
+      var dx = e.clientX - x0;
+      if (!bouge) {
+        if (Math.abs(dx) < 6) return;   /* en deçà, c'est un clic qui tremble */
+        bouge = true;
+        clearTimeout(recalage);
+        rail.classList.add("drag");
+      }
       e.preventDefault();
-      rail.scrollLeft = l0 - (e.clientX - x0);
+      rail.scrollLeft = l0 - dx;
+    }
+    function lacher() {
+      if (!glisse) return;
+      glisse = false;
+      window.removeEventListener("pointermove", suivre);
+      if (!bouge) return;
+      finGlisse = Date.now();
+      /* on se recale en douceur sur la carte la plus proche, puis le rail
+         retrouve son magnétisme */
+      var cible = Math.min(Math.round(rail.scrollLeft / step()) * step(), bout());
+      rail.scrollTo({ left: cible, behavior: reduce ? "auto" : "smooth" });
+      recalage = setTimeout(function () { rail.classList.remove("drag"); }, reduce ? 0 : 450);
+    }
+    rail.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      glisse = true; bouge = false; x0 = e.clientX; l0 = rail.scrollLeft;
+      window.addEventListener("pointermove", suivre);
     });
-    rail.addEventListener("click", function (e) { if (moved > 12) e.preventDefault(); }, true);
+    window.addEventListener("pointerup", lacher);
+    window.addEventListener("pointercancel", lacher);
+    window.addEventListener("blur", lacher);
+    rail.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    /* le clic qui termine un glissement n'ouvre pas la fiche */
+    rail.addEventListener("click", function (e) {
+      if (Date.now() - finGlisse < 400) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
   }
 
   /* ---- simulateur d'éligibilité (plafonds BRS) ---- */

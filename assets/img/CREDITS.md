@@ -1,0 +1,16 @@
+# Crédits des photos
+
+Seules de **vraies photos** sont utilisées sur le site : aucune image générée
+par une IA. Chaque photo ajoutée est notée ici, avec sa source et sa licence.
+
+| Fichier | Source | Auteur | Licence |
+|---|---|---|---|
+| `nous-connaitre.jpg` | https://unsplash.com/photos/FwdWO5yEo5s (recadrée) | HiveBoxx | Licence Unsplash (usage commercial permis, sans attribution obligatoire) |
+
+## À vérifier par Homelia
+
+Les autres photos d'ambiance (`accompagnement-*.jpg`, `actu-*.jpg`,
+`brs-*.jpg`) viennent de l'ancien site Wix. Si elles ont été prises dans la
+banque d'images de Wix, leur licence ne vaut que pour un site hébergé chez
+Wix : il faudra les remplacer ou en acheter la licence avant la bascule du
+nom de domaine. Les visuels des programmes viennent des promoteurs.
