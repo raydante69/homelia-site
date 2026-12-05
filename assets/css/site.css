@@ -71,12 +71,12 @@ main > section:first-child{ padding-top:8px; }
 /* titre de section : une seule taille, une seule marge, sur tout le site */
 .titre{ font-size:clamp(30px,3.9vw,48px); margin:14px 0 var(--apres-titre); }
 
-/* tête de section : titre à gauche, texte à droite. Le texte occupe toute la
-   largeur de la page au lieu de s'arrêter à mi-écran sous le titre. */
-.sec-tete{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:end;
-  gap:18px clamp(28px,6vw,96px); margin-bottom:var(--apres-titre); }
+/* tête de section : le titre sur une ligne, le texte dessous, sur toute la
+   largeur de la page. Avant le 05/12/2026 le texte était à droite du titre,
+   qui se coupait alors en deux lignes : ne pas y revenir. */
+.sec-tete{ display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-bottom:var(--apres-titre); }
 .sec-tete .titre{ margin-bottom:0; }
-.sec-intro{ margin:0; color:var(--mut); font-size:17px; line-height:1.62; }
+.sec-intro{ margin:0; color:var(--mut); font-size:17px; line-height:1.62; text-wrap:pretty; }
 .sec-intro + .sec-intro{ margin-top:10px; }
 
 /* ---------- boutons ---------- */
@@ -607,7 +607,7 @@ td.num,th.num{ text-align:right; }
 }
 @media (max-width:940px){
   .hero-in{ grid-template-columns:1fr; gap:30px; }
-  .sim,.mech-in,.split,.split:has(> img:last-child),.split:has(> img:first-child),.sec-tete,.faq{ grid-template-columns:1fr; }
+  .sim,.mech-in,.split,.split:has(> img:last-child),.split:has(> img:first-child),.faq{ grid-template-columns:1fr; }
   .faq-tete{ position:static; }
   .faq > p{ grid-row:auto; margin-top:22px; }
   .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -747,39 +747,127 @@ td.num,th.num{ text-align:right; }
 @media (max-width:520px){ .recherche{ grid-template-columns:1fr; } }
 
 /* ---------- plaquette imprimable ---------- */
+/* Le bouton « Télécharger la plaquette » d'une fiche programme lance
+   l'impression de la page : ces règles en font un document A4 de 2 à 3 pages.
+   Rien ne doit dépendre d'une couleur de fond : la plupart des navigateurs ne
+   les impriment pas. Les textes sont donc sombres sur blanc, et les encarts
+   sont dessinés par des filets. */
 @media print{
-  @page{ size:A4; margin:14mm 12mm; }
-  body{ background:#fff !important; color:#000; font-size:11pt; }
-  .nav,.drawer,.progress,.site-foot,.cookie,.final,.rail-nav,.dots,.hero-ctrl,.hero-dots,
-  .carte,.filters,.recherche,.resultats,.sim-band,#sim-mens,#sim,.tabs,.fav,[data-imprimer],
-  .skip,.card-infos,.q .ico,.cards,.sec-head,.rail,.callout,.pulse{ display:none !important; }
-  tr{ break-inside:avoid; }
-  section{ break-inside:avoid-page; }
-  #lots{ break-inside:auto; }
-  h2,h3{ break-after:avoid; }
-  .phead{ background:#fff !important; color:#000; padding-block:0 12pt; border-bottom:1.5pt solid #1E3A48; }
-  .phead h1{ color:#000; font-size:24pt; }
-  .phead p,.crumb{ color:#333; }
-  .phead .hero-cta{ display:none !important; }
-  .phead::after{ content:"Homelia · accession immobilière · 04 65 84 87 11 · contact@homelia-accession.fr";
-    display:block; margin-top:10pt; font-size:9pt; color:#1E3A48; }
-  section{ padding-block:10pt !important; }
-  .wrap,.site-foot{ width:auto; }
-  .hero-in,.phead > .wrap,.why > .wrap,#mecanisme > .wrap,.wrap.prose{ background:#fff !important; padding:0 !important; border-radius:0; }
-  .split{ grid-template-columns:1fr 1fr !important; gap:14pt; }
-  img{ max-height:70mm; object-fit:cover; border-radius:3mm; }
-  .stats{ grid-template-columns:repeat(4,1fr) !important; }
-  .stat strong{ font-size:14pt !important; }
-  table{ font-size:9.5pt; }
-  th{ background:#EEF2F3 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .table-wrap{ overflow:visible; }
+  @page{ size:A4; margin:12mm 13mm 16mm;
+    @top-left{ content:""; } @top-center{ content:""; } @top-right{ content:""; } @bottom-center{ content:""; }
+    @bottom-left{ content:"Homelia, accession immobilière en Bail Réel Solidaire"; font:500 7.5pt/1.2 "Schibsted Grotesk",system-ui,sans-serif; color:#5D6C74; }
+    @bottom-right{ content:counter(page) " / " counter(pages); font:500 7.5pt/1.2 "Schibsted Grotesk",system-ui,sans-serif; color:#5D6C74; } }
+
+  html,body{ background:#fff !important; }
+  body{ color:#13232B; font-size:10pt; line-height:1.45; }
+  *,*::before,*::after{ box-shadow:none !important; text-shadow:none !important; animation:none !important; transition:none !important; }
+  .reveal,.reveal.pre,.reveal.pre > *,.stats.reveal.pre > .stat{ opacity:1 !important; transform:none !important; }
+  a{ color:inherit !important; text-decoration:none !important; }
+  p{ orphans:3; widows:3; }
+
+  /* ce qui n'a pas sa place sur le papier : menus, boutons, simulateurs,
+     autres programmes, bandeau de cookies, outils du mode « Modifier » */
+  .skip,.drawer,.progress,.site-foot,.cookie,.rail-nav,.dots,.hero-ctrl,.hero-dots,.filters,.recherche,.resultats,
+  .tabs,.fav,.pulse,.crumb,.btn,.tile,.hero-cta,.final-cta,.carte-actions,.card-infos,.q .ico,.cards,.sec-head,.rail,.callout,
+  .sim,.sim-band,img.deja-vue,.ed-barre,.ed-outils,.ed-saisie,.ed-avis,
+  section:has(> .wrap > .sim),section:has(> .sim-band),section:has(> .wrap.sim-band),section:has(> .wrap > .cards){ display:none !important; }
+
+  /* en-tête : le logo, le téléphone et l'adresse */
+  .nav{ position:static !important; background:none !important; border-bottom:1pt solid #1E3A48; margin:0 0 6mm; }
+  .nav-in{ display:flex !important; align-items:center; justify-content:space-between; gap:10mm; padding:0 0 3.5mm !important; }
+  .nav-in > *:not(.logo){ display:none !important; }
+  .nav-in > .logo{ min-width:0; }
+  .nav .logo img{ height:12mm !important; width:auto; filter:none !important; }
+  .nav-in::after{ content:"04 65 84 87 11\A contact@homelia-accession.fr"; white-space:pre; text-align:right;
+    font-size:9pt; line-height:1.5; font-weight:600; color:#1E3A48; }
+
+  .wrap,.wrap.prose{ width:100% !important; max-width:none !important; margin:0 !important; }
+  section{ padding:5.5mm 0 0 !important; break-inside:avoid; }
+  section:has(> .split){ break-inside:auto; }
+  .split p,.split .table-wrap,.card-specs{ break-inside:avoid; }
+  h1,h2,h3,.eyebrow{ break-after:avoid; }
+  img{ break-inside:avoid; max-width:100%; }
+
+  /* titre de la plaquette */
+  .phead{ background:none !important; color:#13232B; padding:0 !important; }
+  .phead > .wrap,.hero-in,.why > .wrap,#mecanisme > .wrap,.wrap.prose{ background:none !important; padding:0 !important; border-radius:0 !important; }
+  .phead h1{ color:#13232B !important; font-size:25pt; line-height:1.1; }
+  .phead h1 + p{ color:#3C4F58 !important; font-size:11.5pt; line-height:1.45; margin:2.5mm 0 0; max-width:none; }
+  .phead .phead-meta{ color:#6B4C1E !important; font-size:10pt; font-weight:600; margin:2mm 0 0; }
+
+  /* grande image : sous le titre, sans chevauchement */
+  .chevauche > .wrap{ margin-top:0 !important; }
+  .chevauche img{ display:block; width:100% !important; height:72mm; aspect-ratio:auto !important; object-fit:cover; border-radius:3mm !important; }
+
+  /* chiffres clés : une ligne de quatre cases, le libellé au-dessus de la valeur */
+  .stats{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:0 !important;
+    border:.75pt solid #B9C5CB; border-radius:2.5mm; }
+  .stat{ min-height:0 !important; flex-direction:column-reverse !important; justify-content:flex-end !important; gap:1mm !important;
+    background:none !important; color:#13232B !important; border-radius:0 !important; padding:3mm 4mm !important;
+    border-left:.75pt solid #B9C5CB; }
+  .stat:first-child{ border-left:0; }
+  .stat strong{ font-size:12.5pt !important; letter-spacing:-.02em !important; line-height:1.2 !important; color:#13232B !important; }
+  .stat span{ font-size:7.5pt !important; letter-spacing:.1em; text-transform:uppercase; color:#5D6C74 !important; }
+
+  /* titres de section */
+  .eyebrow{ font-size:7.5pt !important; letter-spacing:.14em; color:#2C566E !important; }
+  h2,.titre{ font-size:15pt !important; line-height:1.15 !important; letter-spacing:-.02em; margin:1mm 0 3mm !important; color:#13232B !important; }
+  h3{ font-size:10.5pt !important; line-height:1.25 !important; margin:0 0 1mm !important; }
+  .sec-tete{ display:block !important; margin:0 0 3mm !important; }
+  .sec-tete .titre{ margin-bottom:2mm !important; }
+  .sec-intro{ font-size:9.5pt !important; line-height:1.45 !important; color:#3C4F58 !important; margin:0 !important; }
+  .note{ font-size:8pt !important; line-height:1.4; color:#5D6C74 !important; margin:2.5mm 0 0 !important; max-width:none !important; text-align:left !important; }
+
+  /* texte et image côte à côte */
+  .split{ display:grid !important; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) !important; gap:7mm !important; align-items:start; }
+  .split:has(img.deja-vue){ grid-template-columns:minmax(0,1fr) !important; gap:3mm !important; }
+  .split p:not(.eyebrow){ font-size:10pt !important; line-height:1.5; margin:0 0 2.5mm !important; }
+  .split img{ display:block; width:100% !important; height:auto !important; max-height:64mm; aspect-ratio:4/3; border-radius:3mm !important; }
+  .split > img{ aspect-ratio:auto !important; max-height:70mm; object-fit:contain !important; padding:2mm !important; border:.75pt solid #B9C5CB !important; }
+  .card-specs{ gap:1.5mm !important; margin:0 0 3mm !important; }
+  .card-specs span{ background:none !important; border:.75pt solid #B9C5CB; padding:.8mm 2.6mm !important; font-size:8.5pt !important; color:#13232B !important; }
+
+  /* prestations, situation : colonnes séparées par un filet */
+  .grid4{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:4mm 5mm !important; }
+  .grid4:has(> :nth-child(3):last-child){ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .grid4:has(> :nth-child(2):last-child){ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .grid4 > div{ background:none !important; border-radius:0 !important; padding:0 0 0 3mm !important; border-left:1.5pt solid #D9B27C;
+    transform:none !important; break-inside:avoid; }
+  .grid4 p,.grid4 li{ font-size:9pt !important; line-height:1.4 !important; color:#3C4F58 !important; }
+  .grid4 p{ margin:0 !important; }
+  .grid4 ul{ margin:0 !important; padding-left:4mm !important; font-size:9pt !important; }
+
+  /* grille des logements : serrée, chaque ligne sur une ligne */
+  .table-wrap{ overflow:visible !important; background:none !important; border-radius:0 !important; }
+  table{ width:100% !important; min-width:0 !important; border-collapse:collapse; }
+  thead{ display:table-header-group; }
+  tr{ break-inside:avoid; background:none !important; }
+  th{ background:#EEF2F3 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; color:#3C4F58 !important;
+    font-size:7.5pt !important; padding:2mm 2.5mm !important; white-space:nowrap; border-bottom:.75pt solid #9FB0B8 !important; }
+  td{ padding:1.5mm 2.5mm !important; font-size:9pt !important; white-space:nowrap; border-bottom:.5pt solid #D5DCE0 !important; }
+  .split td{ white-space:normal; }
+  .split td.num{ white-space:nowrap; }
+  .badge{ background:none !important; border:.6pt solid #B9965E; padding:.2mm 2mm !important; font-size:7.5pt !important; color:#6B4C1E !important; }
+
+  /* carte : l'image fixe, sans le bouton */
+  .carte{ display:block !important; aspect-ratio:auto !important; height:auto !important; background:none !important; border-radius:3mm !important; }
+  .carte img{ display:block; width:100% !important; height:auto !important; max-height:72mm; object-fit:cover; border-radius:3mm; }
+  .carte:has(iframe){ height:72mm !important; }
+  .carte + .note{ font-size:0 !important; }
+  .carte + .note::after{ content:"Fond de carte © OpenStreetMap contributors. Emplacement de la commune, à titre indicatif."; font-size:8pt; }
+
+  /* dernier encart : comment joindre Homelia, puis la mention d'usage */
+  .final{ background:none !important; color:#13232B !important; border:1pt solid #1E3A48; border-radius:3mm !important;
+    padding:4.5mm 6mm !important; text-align:left !important; overflow:visible !important; }
+  .final h2{ color:#13232B !important; font-size:13.5pt !important; margin:0 0 1.5mm !important; }
+  .final p{ color:#3C4F58 !important; font-size:9.5pt !important; line-height:1.45; margin:0 0 2.5mm !important; max-width:none !important; text-wrap:wrap; }
+  .final::after{ content:"04 65 84 87 11   ·   contact@homelia-accession.fr   ·   www.homelia-accession.fr";
+    display:block; position:static !important; font-size:10.5pt; font-weight:650; color:#1E3A48; white-space:pre-wrap; }
+  main:has([data-imprimer])::after{ content:"Document non contractuel. Illustrations à caractère d'ambiance. Prix et disponibilités susceptibles de modification.";
+    display:block; margin-top:3mm; font-size:7.5pt; color:#5D6C74; }
+
+  /* questions fréquentes dépliées quand on imprime une autre page */
   .q .panel{ grid-template-rows:1fr !important; }
-  .why{ background:#fff !important; }
-  a[href^="/"]::after{ content:""; }
-  .reveal,.reveal.pre{ opacity:1 !important; transform:none !important; }
-  section:has(#lots){ break-inside:auto; }
-  .grid4{ grid-template-columns:repeat(4,1fr) !important; gap:10pt !important; }
-  .tile{ display:none; }
 }
 
 /* ==========================================================================

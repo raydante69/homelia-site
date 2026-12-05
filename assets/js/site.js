@@ -628,6 +628,17 @@
   $$("[data-imprimer]").forEach(function (b) {
     b.addEventListener("click", function () { window.print(); });
   });
+  /* Une même photo figure parfois deux fois dans une fiche (en tête, puis
+     près du texte) : sur la plaquette, elle ne s'imprime qu'une fois. */
+  if ($("[data-imprimer]")) {
+    var photosVues = {};
+    $$("main img").forEach(function (im) {
+      if (im.closest(".cards,.carte")) return;
+      var fichier = (im.getAttribute("src") || "").split("?")[0];
+      if (!fichier) return;
+      if (photosVues[fichier]) im.classList.add("deja-vue"); else photosVues[fichier] = true;
+    });
+  }
 
   /* ---- simulateur de mensualité ---- */
   var mens = $("#sim-mens");

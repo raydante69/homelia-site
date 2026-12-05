@@ -59,6 +59,14 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   surtitre. Peu d'encarts : seule « Pourquoi le même logement coûte 30 à
   50 % de moins » est dans un encart blanc. Sur téléphone, l'annonce du héros est une barre compacte
   en bas de la photo.
+- **Tête de section avec un texte d'introduction** (`.sec-tete`) : le titre sur
+  une ligne, le texte dessous sur toute la largeur. Il a refusé le 05/12/2026
+  le titre à gauche et le texte à droite (le titre se coupait en deux lignes).
+- **Plaquette d'un programme** (bouton « Télécharger la plaquette » =
+  impression de la fiche) : 2 à 3 pages A4 propres, sans aucun bouton, sans
+  simulateur, rien de coupé ni de superposé. La relire avec
+  `node outils/plaquettes.mjs` après toute retouche d'une fiche ou des règles
+  d'impression (voir `outils/LISEZMOI.md`).
 - **Surtitres** (`.eyebrow`) : simple ligne en petites capitales, pas de bulle.
 - **Boutons** : rectangles à coins arrondis (11 px), pas de pilules.
 - **Questions fréquentes** : chaque question dans un encart blanc, toutes

@@ -238,3 +238,35 @@ si le fichier dit autre chose.
 Pour regarder le site sur son ordinateur avant de pousser :
 
     node outils/serveur.mjs      puis ouvrir http://127.0.0.1:4173
+
+## plaquettes.mjs
+
+La **plaquette** d'un programme n'est pas un fichier : c'est la fiche elle-même,
+imprimée. Le bouton « Télécharger la plaquette » lance l'impression, et le bloc
+« plaquette imprimable » de `assets/css/site.css` en fait un document A4 de
+2 pages (3 pour Communay, qui a sa grille de prix) : logo, téléphone et e-mail
+en tête, titre, grande photo, 4 chiffres clés, texte du programme, prestations,
+situation, carte, encart de contact, mention « Document non contractuel ».
+Aucun bouton, pas de simulateur, pas d'« autres programmes ».
+
+Pour relire les plaquettes avant de pousser (il faut Chrome ou Edge) :
+
+    node outils/serveur.mjs                          dans une autre fenêtre
+    node outils/plaquettes.mjs <dossier hors dépôt>  les 12 fiches, en PDF
+    node outils/plaquettes.mjs <dossier> communay    une seule
+
+Le script donne le nombre de pages de chacune et signale celles qui dépassent
+3 pages. Ouvrir ensuite les PDF : rien ne doit être coupé, superposé ou
+illisible. `--site=https://homelia-site.vercel.app` relit le site en ligne.
+
+À savoir quand on touche à ces règles :
+
+- les navigateurs n'impriment pas les couleurs de fond : aucun texte ne doit
+  compter sur un fond coloré (texte sombre sur blanc, encarts dessinés par un
+  filet) ;
+- une photo présente deux fois dans la fiche ne s'imprime qu'une fois
+  (`site.js` lui donne la classe `deja-vue`, sans effet à l'écran) ;
+- le pied de page (« Homelia, accession immobilière… » et « 1 / 2 ») vient des
+  marges `@page` ; dans Firefox et Safari, qui ne les connaissent pas, c'est la
+  date et l'adresse du navigateur qui s'affichent, sauf si l'on décoche
+  « En-têtes et pieds de page » dans la fenêtre d'impression.
