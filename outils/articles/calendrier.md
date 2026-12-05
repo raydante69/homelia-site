@@ -9,7 +9,7 @@ sujets sont ceux que cherchent les personnes proches d'une décision d'achat.
 
 | N° | Sujet (titre de travail) | Requête visée | Pages du site à relier | Statut |
 |---|---|---|---|---|
-| 1 | Les inconvénients du BRS, à connaître avant d'acheter | bail réel solidaire inconvénients | guide-du-brs, accompagnement, contact | à faire |
+| 1 | Les inconvénients du BRS, à connaître avant d'acheter | bail réel solidaire inconvénients | guide-du-brs, accompagnement, contact | publié le 05/12/2026 |
 | 2 | Revendre un logement en BRS : prix, délais, démarches | revente BRS | guide-du-brs, accompagnement | à faire |
 | 3 | BRS et PTZ : comment cumuler les deux | BRS PTZ | eligibilite, programmes | à faire |
 | 4 | Refonte — Qu'est-ce que le Bail Réel Solidaire ? (slug `qu-est-ce-que-le-bail-reel-solidaire`, article de fond de 1 200 mots) | bail réel solidaire | guide-du-brs, eligibilite, programmes | à faire |
