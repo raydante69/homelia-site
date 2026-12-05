@@ -18,9 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=00c33749">
+<link rel="stylesheet" href="/assets/css/site.css?v=8cdace94">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
-<script src="/assets/js/supabase-config.js?v=3d8b95ac" defer></script>
+<script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
 <script src="/assets/js/app.js?v=105e41a1" defer></script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Administration","item":"https://www.homelia-accession.fr/admin.html"}]}</script>
 </head>
@@ -76,49 +76,93 @@
       <div class="bloc" id="editeur" hidden>
         <h2 id="editeur-titre">Nouvelle annonce</h2>
         <p class="sub">Les champs marqués d'un astérisque sont nécessaires à l'affichage de la fiche.</p>
+        <!-- Les champs sont rangés par rubrique (05/12/2026, à sa demande) :
+             les identifiants restent ceux lus par le script plus bas. -->
         <form class="form" id="f-annonce">
           <input type="hidden" id="a-id">
-          <div class="form-grid">
-            <div class="fw"><label for="a-nom">Nom du programme *</label><input id="a-nom" required></div>
-            <div class="fw"><label for="a-slug">Identifiant d'URL *</label><input id="a-slug" required pattern="[a-z0-9-]+">
-              <span class="note">Lettres minuscules et tirets&nbsp;: «&nbsp;les-terrasses&nbsp;».</span></div>
-            <div class="fw"><label for="a-ville">Commune *</label><input id="a-ville" required></div>
-            <div class="fw"><label for="a-dep">Département *</label><input id="a-dep" placeholder="69" required></div>
-            <div class="fw"><label for="a-depnom">Nom du département</label><input id="a-depnom" placeholder="Rhône"></div>
-            <div class="fw"><label for="a-region">Région</label><input id="a-region"></div>
-            <div class="fw"><label for="a-statut">Statut</label>
-              <select id="a-statut"><option>En vente</option><option>Bientôt</option><option>Dernières opportunités</option><option>Vendu</option></select></div>
-            <div class="fw"><label for="a-typo">Typologies</label><input id="a-typo" placeholder="T3 · T4"></div>
-            <div class="fw"><label for="a-prix">Prix affiché</label><input id="a-prix" placeholder="199 000 €"></div>
-            <div class="fw"><label for="a-prixlib">Mention sous le prix</label><input id="a-prixlib" placeholder="à partir de"></div>
-            <div class="fw"><label for="a-logements">Composition</label><input id="a-logements" placeholder="12 logements"></div>
-            <div class="fw"><label for="a-livraison">Livraison</label><input id="a-livraison" placeholder="Été 2028"></div>
-            <div class="fw large"><label for="a-accroche">Accroche</label><input id="a-accroche" placeholder="Une phrase qui résume le programme"></div>
-            <div class="fw large"><label for="a-desc">Description</label><textarea id="a-desc" placeholder="Un paragraphe par ligne vide."></textarea></div>
-            <div class="fw large"><label for="a-specs">Points clés</label><input id="a-specs" placeholder="12 logements, Jardin privatif, 2 stationnements">
-              <span class="note">Séparés par des virgules.</span></div>
-            <div class="fw large"><label for="a-prest">Prestations</label><textarea id="a-prest" placeholder="Jardin privatif | Jardin engazonné de 17 à 94 m²"></textarea>
-              <span class="note">Une par ligne, au format «&nbsp;Titre | Détail&nbsp;».</span></div>
-            <div class="fw large"><label for="a-loc">Localisation</label><textarea id="a-loc" placeholder="En voiture | Lyon : 25 min ; Accès A7"></textarea>
-              <span class="note">Une rubrique par ligne, au format «&nbsp;Titre | point&nbsp;; point&nbsp;».</span></div>
-            <div class="fw"><label for="a-photo">Photo principale</label><input id="a-photo" type="file" accept="image/*">
-              <span class="note" id="a-photo-etat"></span></div>
-            <div class="fw"><label for="a-image">ou adresse de l'image</label><input id="a-image" placeholder="/assets/img/…"></div>
-            <div class="fw"><label for="a-prixnum">Prix en chiffres (pour les filtres et le simulateur)</label>
-              <input id="a-prixnum" type="number" min="0" step="1000" placeholder="199000"></div>
-            <div class="fw"><label for="a-surface">Surface de référence (m²)</label>
-              <input id="a-surface" type="number" min="0" step="0.5" placeholder="60"></div>
-            <div class="fw"><label for="a-redevance">Redevance (€ par m² et par mois)</label>
-              <input id="a-redevance" type="number" min="0" step="0.05" placeholder="1.15"></div>
-            <div class="fw"><label for="a-coord">Coordonnées de la commune</label>
-              <input id="a-coord" placeholder="45.60433, 4.83247">
-              <span class="note">Latitude, longitude&nbsp;: copiables depuis openstreetmap.org (clic droit sur le lieu).</span></div>
-            <div class="fw"><label for="a-ordre">Ordre d'affichage</label><input id="a-ordre" type="number" value="50"></div>
-            <div class="fw"><label>Options</label>
-              <label class="check"><input id="a-avant" type="checkbox"><span>Mettre en avant sur la page d'accueil</span></label>
-              <label class="check" style="margin-top:6px"><input id="a-publiee" type="checkbox" checked><span>Annonce visible du public</span></label></div>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
+
+          <fieldset class="rubrique">
+            <legend>Le programme</legend>
+            <div class="form-grid">
+              <div class="fw"><label for="a-nom">Nom du programme *</label><input id="a-nom" required></div>
+              <div class="fw"><label for="a-statut">Statut</label>
+                <select id="a-statut"><option>En vente</option><option>Bientôt</option><option>Dernières opportunités</option><option>Vendu</option></select></div>
+              <div class="fw large"><label for="a-accroche">Accroche</label><input id="a-accroche" placeholder="Une phrase qui résume le programme"></div>
+              <div class="fw large"><label for="a-slug">Identifiant d'URL *</label><input id="a-slug" required pattern="[a-z0-9-]+">
+                <span class="note">La fin de l'adresse de la fiche. Lettres minuscules et tirets&nbsp;: «&nbsp;les-terrasses&nbsp;». Rempli tout seul à partir du nom.</span></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rubrique">
+            <legend>Le lieu</legend>
+            <div class="form-grid">
+              <div class="fw"><label for="a-ville">Commune *</label><input id="a-ville" required></div>
+              <div class="fw"><label for="a-dep">Numéro du département *</label><input id="a-dep" placeholder="69" required></div>
+              <div class="fw"><label for="a-depnom">Nom du département</label><input id="a-depnom" placeholder="Rhône"></div>
+              <div class="fw"><label for="a-region">Région</label><input id="a-region" placeholder="Auvergne-Rhône-Alpes"></div>
+              <div class="fw large"><label for="a-coord">Coordonnées de la commune</label>
+                <input id="a-coord" placeholder="45.60433, 4.83247">
+                <span class="note">Latitude, longitude&nbsp;: copiables depuis openstreetmap.org (clic droit sur le lieu). Elles placent le programme sur la carte.</span></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rubrique">
+            <legend>Logements et prix</legend>
+            <div class="form-grid">
+              <div class="fw"><label for="a-typo">Typologies</label><input id="a-typo" placeholder="T3 · T4"></div>
+              <div class="fw"><label for="a-logements">Composition</label><input id="a-logements" placeholder="12 logements"></div>
+              <div class="fw"><label for="a-prixlib">Mention avant le prix</label><input id="a-prixlib" placeholder="à partir de"></div>
+              <div class="fw"><label for="a-prix">Prix affiché</label><input id="a-prix" placeholder="199 000 €"></div>
+              <div class="fw"><label for="a-livraison">Livraison</label><input id="a-livraison" placeholder="Été 2028"></div>
+            </div>
+            <p class="rubrique-aide">Pour les filtres de la page Programmes et le simulateur de mensualité&nbsp;:</p>
+            <div class="form-grid trois">
+              <div class="fw"><label for="a-prixnum">Prix en chiffres (€)</label>
+                <input id="a-prixnum" type="number" min="0" step="1000" placeholder="199000"></div>
+              <div class="fw"><label for="a-surface">Surface de référence (m²)</label>
+                <input id="a-surface" type="number" min="0" step="0.5" placeholder="60"></div>
+              <div class="fw"><label for="a-redevance">Redevance (€ par m² et par mois)</label>
+                <input id="a-redevance" type="number" min="0" step="0.05" placeholder="1.15"></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rubrique">
+            <legend>Textes de la fiche</legend>
+            <div class="form-grid">
+              <div class="fw large"><label for="a-desc">Description</label><textarea id="a-desc" placeholder="Un paragraphe par ligne vide."></textarea></div>
+              <div class="fw large"><label for="a-specs">Points clés</label><input id="a-specs" placeholder="12 logements, Jardin privatif, 2 stationnements">
+                <span class="note">Séparés par des virgules. Ils s'affichent en pastilles à côté de la photo.</span></div>
+              <div class="fw large"><label for="a-prest">Prestations</label><textarea id="a-prest" placeholder="Jardin privatif | Jardin engazonné de 17 à 94 m²"></textarea>
+                <span class="note">Une par ligne, au format «&nbsp;Titre | Détail&nbsp;».</span></div>
+              <div class="fw large"><label for="a-loc">Situation géographique</label><textarea id="a-loc" placeholder="En voiture | Lyon : 25 min ; Accès A7"></textarea>
+                <span class="note">Une rubrique par ligne, au format «&nbsp;Titre | point&nbsp;; point&nbsp;».</span></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rubrique">
+            <legend>Photo</legend>
+            <div class="rubrique-photo">
+              <img id="a-apercu" src="" alt="" hidden>
+              <div class="form-grid">
+                <div class="fw large"><label for="a-photo">Envoyer une photo</label><input id="a-photo" type="file" accept="image/*">
+                  <span class="note" id="a-photo-etat"></span></div>
+                <div class="fw large"><label for="a-image">ou adresse de l'image</label><input id="a-image" placeholder="/assets/img/…"></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="rubrique">
+            <legend>Publication</legend>
+            <div class="form-grid">
+              <div class="fw large">
+                <label class="check"><input id="a-publiee" type="checkbox" checked><span>Annonce visible du public</span></label>
+                <label class="check" style="margin-top:10px"><input id="a-avant" type="checkbox"><span>Mettre en avant sur la page d'accueil</span></label></div>
+              <div class="fw"><label for="a-ordre">Ordre d'affichage</label><input id="a-ordre" type="number" value="50">
+                <span class="note">Le plus petit nombre s'affiche en premier.</span></div>
+            </div>
+          </fieldset>
+
+          <div class="editeur-actions">
             <button class="btn" type="submit">Enregistrer</button>
             <button class="btn btn-ghost" type="button" id="annuler">Annuler</button>
           </div>
@@ -210,24 +254,59 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   /* ---------- annonces ---------- */
+  /* Les annonces sont rangées par territoire (département), comme le menu
+     Programmes du site : le plus fourni d'abord. */
+  var NOMS_DEP = { "01": "Ain", "35": "Ille-et-Vilaine", "38": "Isère", "69": "Rhône",
+                   "71": "Saône-et-Loire", "73": "Savoie", "93": "Seine-Saint-Denis" };
+  function territoire(a) {
+    var code = String(a.departement || "").trim(),
+        nom = String(a.departement_nom || "").trim() || NOMS_DEP[code] || "";
+    return {
+      cle: code || nom.toLowerCase() || "?",
+      titre: nom ? nom + (code ? " (" + code + ")" : "") : (code ? "Département " + code : "Département non renseigné")
+    };
+  }
+  function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
+  function carteAnnonce(a) {
+    var prix = a.prix ? ((a.prix_libelle ? a.prix_libelle + " " : "") + a.prix) : "prix non renseigné";
+    prix = prix.charAt(0).toUpperCase() + prix.slice(1);
+    return '<article class="ann">'
+      + '<img class="ann-photo" src="' + H.echappe(H.image(a)) + '" alt="" loading="lazy">'
+      + '<div class="ann-corps">'
+      + "<h4>" + H.echappe(a.nom) + "</h4>"
+      + '<p class="ann-lieu">' + H.echappe(a.ville) + (a.departement ? " (" + H.echappe(a.departement) + ")" : "") + "</p>"
+      + '<p class="ann-infos">' + H.echappe(a.typologies || "Typologies à préciser") + "<br>" + H.echappe(prix) + "</p>"
+      + '<p class="ann-etats">'
+      + '<span class="etat ' + (a.publiee ? "ok" : "off") + '">' + (a.publiee ? "En ligne" : "Masquée") + "</span>"
+      + (a.mis_en_avant ? '<span class="etat attente">Sur l\'accueil</span>' : "")
+      + (a.statut && a.statut !== "En vente" ? '<span class="etat off">' + H.echappe(a.statut) + "</span>" : "")
+      + "</p></div>"
+      + '<div class="ann-actions">'
+      + '<button class="btn btn-sm" type="button" data-modifier="' + a.id + '">Modifier</button>'
+      + '<a class="btn btn-sm btn-ghost" href="' + H.lien(a) + '" target="_blank" rel="noopener">Voir</a>'
+      + '<button class="btn btn-sm btn-ghost" type="button" data-basculer="' + a.id + '">' + (a.publiee ? "Masquer" : "Publier") + "</button>"
+      + '<button class="btn btn-sm btn-ghost" type="button" data-supprimer="' + a.id + '">Supprimer</button>'
+      + "</div></article>";
+  }
   async function chargerAnnonces() {
     annonces = (await H.annonces({ toutes: true })) || [];
-    $("#compteur").textContent = annonces.length + " annonce" + (annonces.length > 1 ? "s" : "")
+    $("#compteur").textContent = pluriel(annonces.length, "annonce")
       + " · " + annonces.filter(function (a) { return a.publiee; }).length + " en ligne";
-    $("#liste-annonces").innerHTML = annonces.map(function (a) {
-      return '<div class="ligne">'
-        + '<img src="' + H.echappe(H.image(a)) + '" alt="">'
-        + '<div class="corps"><h3>' + H.echappe(a.nom) + "</h3>"
-        + "<p>" + H.echappe(a.ville) + " (" + H.echappe(a.departement) + ") · " + H.echappe(a.typologies || "typologie à préciser")
-        + " · " + H.echappe(a.prix || "prix non renseigné") + "</p></div>"
-        + '<span class="etat ' + (a.publiee ? "ok" : "off") + '">' + (a.publiee ? "En ligne" : "Masquée") + "</span>"
-        + (a.mis_en_avant ? '<span class="etat attente">Accueil</span>' : "")
-        + '<div class="actions">'
-        + '<a class="btn btn-sm btn-ghost" href="' + H.lien(a) + '" target="_blank" rel="noopener">Voir</a>'
-        + '<button class="btn btn-sm btn-ghost" type="button" data-modifier="' + a.id + '">Modifier</button>'
-        + '<button class="btn btn-sm btn-ghost" type="button" data-basculer="' + a.id + '">' + (a.publiee ? "Masquer" : "Publier") + "</button>"
-        + '<button class="btn btn-sm btn-ghost" type="button" data-supprimer="' + a.id + '">Supprimer</button>'
-        + "</div></div>";
+    var groupes = {};
+    annonces.forEach(function (a) {
+      var t = territoire(a);
+      (groupes[t.cle] = groupes[t.cle] || { titre: t.titre, liste: [] }).liste.push(a);
+    });
+    var ordre = Object.keys(groupes).sort(function (x, y) {
+      return groupes[y].liste.length - groupes[x].liste.length
+        || groupes[x].titre.localeCompare(groupes[y].titre, "fr");
+    });
+    $("#liste-annonces").innerHTML = ordre.map(function (cle) {
+      var g = groupes[cle], enLigne = g.liste.filter(function (a) { return a.publiee; }).length;
+      return '<section class="territoire">'
+        + "<h3>" + H.echappe(g.titre) + "<span>" + pluriel(g.liste.length, "annonce") + " · " + enLigne + " en ligne</span></h3>"
+        + g.liste.map(carteAnnonce).join("")
+        + "</section>";
     }).join("") || '<div class="vide"><p>Aucune annonce pour le moment.</p></div>';
 
     $$("[data-modifier]").forEach(function (b) {
@@ -290,8 +369,16 @@ document.addEventListener("DOMContentLoaded", function () {
     $("#a-avant").checked = a ? Boolean(a.mis_en_avant) : false;
     $("#a-publiee").checked = a ? Boolean(a.publiee) : true;
     $("#a-photo-etat").textContent = "";
+    apercu();
     $("#editeur").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+  /* aperçu de la photo choisie, dans la rubrique « Photo » */
+  function apercu() {
+    var src = $("#a-image").value.trim(), img = $("#a-apercu");
+    img.hidden = !src;
+    if (src) img.src = src;
+  }
+  $("#a-image").addEventListener("change", apercu);
   $("#nouvelle").addEventListener("click", function () { remplir(null); });
   $("#annuler").addEventListener("click", function () { $("#editeur").hidden = true; });
 
@@ -312,6 +399,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var pub = H.db.storage.from("annonces").getPublicUrl(nom);
     $("#a-image").value = pub.data.publicUrl;
     $("#a-photo-etat").textContent = "Photo envoyée.";
+    apercu();
   });
 
   $("#f-annonce").addEventListener("submit", async function (e) {
@@ -467,6 +555,6 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=0fd9f1cc" defer></script>
+<script src="/assets/js/site.js?v=df79256c" defer></script>
 </body>
 </html>

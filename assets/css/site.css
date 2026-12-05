@@ -92,8 +92,10 @@ main > section:first-child{ padding-top:8px; }
 .btn-sand:hover{ background:var(--sand-2); border-color:var(--sand-2); }
 .btn-line{ background:transparent; color:#fff; border-color:rgba(255,255,255,.42); }
 .btn-line:hover{ background:rgba(255,255,255,.12); border-color:#fff; }
-.btn-ghost{ background:var(--paper); color:var(--ink); border-color:var(--line); }
-.btn-ghost:hover{ background:var(--paper); border-color:var(--deep2); }
+/* bouton secondaire : fond transparent, contour bleu nuit (05/12/2026 : il
+   trouvait le fond blanc trop lourd sur le beige) */
+.btn-ghost{ background:transparent; color:var(--deep); border-color:var(--deep); }
+.btn-ghost:hover{ background:var(--deep); border-color:var(--deep); color:#fff; }
 .btn-blanc{ background:var(--paper); color:var(--ink); border-color:var(--paper); }
 .btn-blanc:hover{ background:#fff; border-color:#fff; }
 .btn-sm{ padding:9px 16px; font-size:13.5px; border-radius:9px; }
@@ -463,7 +465,9 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 .prose a{ color:var(--deep2); text-decoration:underline; text-underline-offset:3px; }
 .prose a.btn{ color:#fff; text-decoration:none; }
 .prose a.btn:hover{ text-decoration:none; }
-.prose a.btn-ghost,.prose a.btn-blanc{ color:var(--ink); }
+.prose a.btn-blanc{ color:var(--ink); }
+.prose a.btn-ghost{ color:var(--deep); }
+.prose a.btn-ghost:hover{ color:#fff; }
 .prose a.btn-sand{ color:#2A2113; }
 .prose strong{ font-weight:650; color:var(--ink); }
 .prose > :first-child{ margin-top:0; }
@@ -692,6 +696,45 @@ td.num,th.num{ text-align:right; }
 .etat.ok{ background:#DBEDE4; color:var(--ok); }
 .etat.attente{ background:var(--sand-soft); color:#6E4E1F; }
 .etat.off{ background:var(--surf); color:var(--mut); }
+
+/* ---------- admin : annonces rangées par territoire (05/12/2026) ----------
+   Une carte par annonce : photo, nom, commune, typologies et prix, puis les
+   états sous le texte (ils écrasaient le texte quand ils étaient à côté). */
+.territoire + .territoire{ margin-top:34px; }
+.territoire h3{ display:flex; align-items:baseline; justify-content:space-between; gap:4px 14px; flex-wrap:wrap;
+  margin:0; padding-bottom:12px; border-bottom:2px solid var(--deep); font-size:19px; }
+.territoire h3 span{ font-size:13px; font-weight:500; letter-spacing:0; color:var(--mut); }
+.ann{ display:grid; grid-template-columns:150px minmax(0,1fr) auto; gap:20px; align-items:center;
+  padding:16px 0; border-bottom:1px solid var(--line); }
+.ann:last-child{ border-bottom:none; padding-bottom:0; }
+.ann-photo{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:var(--surf); }
+.ann-corps h4{ margin:0; font-size:17px; line-height:1.25; }
+.ann-lieu{ margin:4px 0 0; font-size:14px; color:var(--ink); }
+.ann-infos{ margin:3px 0 0; font-size:13.5px; line-height:1.45; color:var(--mut); }
+.ann-etats{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+.ann-actions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+@media (max-width:640px){
+  .ann{ grid-template-columns:112px minmax(0,1fr); gap:14px; align-items:start; }
+  .ann-actions{ grid-column:1 / -1; }
+}
+
+/* ---------- admin : fiche d'une annonce en rubriques ---------- */
+.rubrique{ min-width:0; margin:0; padding:24px 0 0; border:0; border-top:1px solid var(--line); }
+.rubrique:first-of-type{ padding-top:6px; border-top:0; }
+.rubrique legend{ float:left; width:100%; margin:0 0 16px; padding:0; font-size:17px; font-weight:700;
+  letter-spacing:-.01em; color:var(--ink); }
+.rubrique legend + *{ clear:both; }
+.rubrique-aide{ margin:20px 0 12px; font-size:13.5px; color:var(--mut); }
+@media (min-width:721px){ .rubrique .form-grid.trois{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.rubrique-photo{ display:grid; grid-template-columns:220px minmax(0,1fr); gap:22px; align-items:start; }
+.rubrique-photo:has(#a-apercu[hidden]){ grid-template-columns:minmax(0,1fr); }
+#a-apercu{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:var(--surf); }
+.editeur-actions{ position:sticky; bottom:0; z-index:5; display:flex; gap:10px; flex-wrap:wrap;
+  margin-top:6px; padding:14px 0; background:var(--paper); border-top:1px solid var(--line); }
+@media (max-width:640px){
+  .rubrique-photo{ grid-template-columns:minmax(0,1fr); }
+  #a-apercu{ max-width:260px; }
+}
 
 /* message déplié */
 .msg{ background:var(--surf); border-radius:18px; padding:18px 20px; }
@@ -1205,8 +1248,12 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   transition:transform .25s var(--ease), margin .25s var(--ease); }
 .choix.ouverte .choix-bouton{ border-color:var(--deep2); box-shadow:0 0 0 4px var(--sand-soft); }
 .choix.ouverte .choix-bouton::after{ transform:rotate(-135deg); margin-top:4px; }
+/* Toutes les listes du site passent par ce modèle depuis le 05/12/2026
+   (formulaires de contact, simulateurs, admin) : la liste native sortait de
+   l'écran du téléphone. La liste reste dans l'écran : sa largeur est bornée,
+   les longs intitulés passent à la ligne, site.js la décale si besoin. */
 .choix-liste{ position:absolute; z-index:40; top:calc(100% + 6px); left:0; min-width:100%; width:max-content;
-  max-width:min(300px, calc(100vw - 32px)); max-height:min(320px, 55vh); overflow-y:auto; overscroll-behavior:contain;
+  max-width:min(420px, calc(100vw - 2 * var(--gout))); max-height:min(340px, 60vh); overflow-y:auto; overscroll-behavior:contain;
   margin:0; padding:6px; list-style:none; background:var(--paper); border:1px solid var(--line); border-radius:14px;
   box-shadow:0 18px 40px rgba(19,35,43,.16); animation:choixOuvre .18s var(--ease); }
 .choix-liste.a-droite{ left:auto; right:0; }
@@ -1215,6 +1262,14 @@ table.plafonds tr:last-child td{ color:var(--mut); }
 .choix-liste li:hover,.choix-liste li:focus{ background:var(--surf); }
 .choix-liste li[aria-selected="true"]{ font-weight:600; color:var(--deep); }
 .choix-liste li[aria-selected="true"]::after{ content:" ✓"; color:var(--sand-ink); }
+/* dans un formulaire, le bouton a la taille d'un champ de saisie */
+.form .choix-bouton,.form-grid .choix-bouton{ font-size:15.5px; padding:13px 15px; }
+.form .bad .choix-bouton{ border-color:var(--warn); }
+.form .choix-liste li,.form-grid .choix-liste li{ font-size:15px; padding:10px 12px; }
+@media (max-width:740px){
+  .form .choix-bouton,.form-grid .choix-bouton{ font-size:16px; }
+  #sim-mens .form-grid .choix-bouton{ padding:10px 11px; }
+}
 
 /* page Programmes : encart sous les annonces, sur une ligne */
 .encart-suite{ display:flex; align-items:center; justify-content:space-between; gap:12px 24px; flex-wrap:wrap; margin-top:32px; }
@@ -1278,6 +1333,11 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   #sim-mens .form-grid > .fw{ display:flex; flex-direction:column; justify-content:flex-end; }
   #sim-mens .form-grid > .fw > label{ font-size:12px; line-height:1.3; margin-bottom:5px; }
   #sim-mens .form-grid input:not([type=range]){ padding:10px 11px; }
+  /* pas de flèches dans les champs chiffrés : elles mangeaient la place du
+     texte gris (« à confirmer » de la redevance coupé) */
+  #sim-mens input[type=number]{ -moz-appearance:textfield; appearance:textfield; }
+  #sim-mens input[type=number]::-webkit-inner-spin-button,
+  #sim-mens input[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
   #sim-mens label b{ font-size:12.5px; }
   .ligne-calc{ padding-block:8px; font-size:14px; }
   .ligne-calc b{ font-size:16px; }
@@ -1340,6 +1400,10 @@ table.plafonds tr:last-child td{ color:var(--mut); }
 .rappel-zone{ padding-bottom:0; }
 #rappel-form{ background:var(--paper); border-radius:var(--r-bloc); padding:var(--pad); gap:14px; }
 #rappel-form :is(input,select){ background:var(--surf); min-height:53px; }
+/* les listes de ces deux formulaires ont le même fond que les autres champs */
+#contact-form .choix-bouton,#rappel-form .choix-bouton{ background:var(--surf); }
+#rappel-form .choix-bouton{ min-height:53px; }
+#contact-form .choix.ouverte .choix-bouton,#rappel-form .choix.ouverte .choix-bouton{ background:var(--paper); }
 #rappel-form :is(input,select):focus{ background:var(--paper); }
 .rappel-intro h2{ font-size:clamp(24px,2.6vw,30px); letter-spacing:-.03em; }
 .rappel-intro p{ margin:6px 0 4px; color:var(--mut); font-size:15px; }

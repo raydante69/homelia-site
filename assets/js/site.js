@@ -653,7 +653,7 @@
     champs.prix.value = mens.dataset.prix || 199000;
     champs.surface.value = mens.dataset.surface || 60;
     champs.redevance.value = mens.dataset.redevance || "";
-    champs.redevance.placeholder = mens.dataset.redevance ? "" : "non communiquée";
+    champs.redevance.placeholder = mens.dataset.redevance ? "" : "à confirmer";
 
     function calculer() {
       var prix = Number(champs.prix.value) || 0,
@@ -688,7 +688,7 @@
       if (prix) champs.prix.value = prix;
       if (surface) champs.surface.value = surface;
       champs.redevance.value = redevance || "";
-      champs.redevance.placeholder = redevance ? "" : "non communiquée";
+      champs.redevance.placeholder = redevance ? "" : "à confirmer";
       calculer();
     };
   }
@@ -835,14 +835,32 @@
 
   /* ---- listes déroulantes compactes ----
      Sur téléphone, la liste native s'ouvre en grand, dans la police du
-     système. Ces listes-ci restent sous le champ, en petit. Le <select>
-     d'origine est conservé (masqué) : il garde la valeur et prévient les
-     scripts existants par son événement « change ». */
+     système, et peut sortir de l'écran. Ces listes-ci restent sous le champ,
+     dans l'écran. Depuis le 05/12/2026 toutes les listes du site passent par
+     ici (filtres, simulateurs, formulaires, admin), sauf une liste marquée
+     data-natif. Le <select> d'origine est conservé (masqué) : il garde la
+     valeur et prévient les scripts existants par son événement « change ».
+     Une valeur posée par un script (sel.value = …) ou une remise à zéro du
+     formulaire met aussi le bouton à jour. */
   var listesOuvertes = [];
   function fermerListes(sauf) {
     listesOuvertes.forEach(function (f) { if (f !== sauf) f(); });
   }
-  $$(".recherche select, #sim-prog").forEach(function (sel, n) {
+  var protoSelect = window.HTMLSelectElement && HTMLSelectElement.prototype;
+  function suivreValeur(sel, maj) {
+    ["value", "selectedIndex"].forEach(function (p) {
+      var d = protoSelect && Object.getOwnPropertyDescriptor(protoSelect, p);
+      if (!d || !d.set) return;
+      try {
+        Object.defineProperty(sel, p, {
+          configurable: true,
+          get: function () { return d.get.call(this); },
+          set: function (v) { d.set.call(this, v); maj(); }
+        });
+      } catch (err) { /* navigateur ancien : le bouton suit l'événement change */ }
+    });
+  }
+  $$("main select:not([multiple]):not([data-natif])").forEach(function (sel, n) {
     var boite = document.createElement("div"),
         bouton = document.createElement("button"),
         texte = document.createElement("span"),
@@ -902,10 +920,20 @@
       liste.hidden = false;
       bouton.setAttribute("aria-expanded", "true");
       boite.classList.add("ouverte");
-      /* la liste s'aligne à droite du champ si elle déborde de l'écran */
-      liste.classList.remove("a-droite");
-      if (liste.getBoundingClientRect().right > window.innerWidth - 8) liste.classList.add("a-droite");
-      (options[sel.selectedIndex] || options[0]).focus();
+      /* la liste reste dans l'écran : décalée vers la gauche si elle dépasse
+         à droite, puis la page défile pour la montrer en entier */
+      liste.style.left = "";
+      var marge = 12, r = liste.getBoundingClientRect(),
+          dec = Math.min(r.right - (document.documentElement.clientWidth - marge), r.left - marge);
+      if (dec > 0) liste.style.left = -dec + "px";
+      var actif = options[sel.selectedIndex] || options[0];
+      if (actif) {
+        liste.scrollTop = Math.max(actif.offsetTop - liste.clientHeight / 2, 0);
+        actif.focus({ preventScroll: true });
+      }
+      r = liste.getBoundingClientRect();
+      var bas = r.bottom - (window.innerHeight - marge);
+      if (bas > 0) window.scrollBy({ top: Math.min(bas, r.top - 90), behavior: "smooth" });
     }
     function choisir(i) {
       if (i !== sel.selectedIndex) {
@@ -935,6 +963,8 @@
       else if (e.key === "Tab") fermer(false);
     });
     sel.addEventListener("change", majChoix);
+    suivreValeur(sel, majChoix);
+    if (sel.form) sel.form.addEventListener("reset", function () { setTimeout(majChoix, 0); });
     majChoix();
   });
   document.addEventListener("click", function (e) {

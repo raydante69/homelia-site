@@ -73,7 +73,12 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   avec la valeur en haut et le libellé tout en bas (un trou entre les deux).
   Les grandes tuiles restent pour les vrais chiffres (accueil, Nous connaître).
 - **Surtitres** (`.eyebrow`) : simple ligne en petites capitales, pas de bulle.
-- **Boutons** : rectangles à coins arrondis (11 px), pas de pilules.
+- **Boutons** : rectangles à coins arrondis (11 px), pas de pilules. Le
+  bouton secondaire (`.btn-ghost`, ex. « Voir la carte et les programmes »)
+  a un fond transparent et un contour bleu nuit (05/12/2026 : le fond blanc
+  était trop lourd sur le beige).
+- Une information absente d'une annonce (redevance, surface…) s'affiche
+  « à confirmer », court, pour tenir dans la case sur téléphone.
 - **Questions fréquentes** : chaque question dans un encart blanc, toutes
   fermées à l'arrivée, titre et bouton qui restent à l'écran.
 - **Cartes d'annonce** : icône maison/appartement, nom et commune, pastilles,
@@ -83,8 +88,12 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
 - **Carrousels** (annonces de l'accueil et bandes de cartes) : on peut les
   faire glisser à la souris en restant appuyé, et au doigt. Le glissement
   s'arrête dès que le bouton est relâché (bogue corrigé le 05/12/2026).
-- Listes déroulantes compactes maison (`.choix`, dans `site.js`) à la place
-  des listes natives, pour les filtres et le « Programme visé ».
+- **Toutes les listes déroulantes du contenu** (filtres, formulaires de
+  contact et de rappel, simulateurs) sont les listes maison `.choix` de
+  `site.js`, au modèle des filtres de la page Programmes : coins arrondis,
+  liste qui reste dans l'écran du téléphone (05/12/2026 : les listes natives
+  sortaient de l'écran). Une liste ne doit pas devenir native, sauf avec
+  `data-natif`.
 - Champs, listes et choix du contenu s'animent au clic ; jamais l'en-tête,
   le pied de page ni le menu.
 - Espaces insécables dans les montants, pourcentages et avant « : ? ! ; ».
@@ -141,14 +150,13 @@ remplace pas l'ancien site tant que l'équipe Homelia n'a pas validé ».
 - **Ne pas faire sans son feu vert** : la bascule du nom de domaine
   homelia-accession.fr vers ce site (DNS chez WordPress.com, e-mails
   Microsoft 365 à ne pas toucher). Il attend l'accord de l'équipe Homelia.
-- **Attend une action de sa part** : la clé Web3Forms de l'alerte e-mail
-  (`HOMELIA_ALERTE.cle` dans `assets/js/supabase-config.js`, vide pour
-  l'instant, donc aucune alerte ne part) ; la tâche planifiée de l'article
-  hebdomadaire, qu'il crée lui-même.
-- **Questions restées sans réponse** : articles publiés directement ou après
-  son « publie » ; passages du guide qui disent que la location est possible
-  sous conditions (« Revendre, transmettre, louer » et la question « Le
-  logement peut-il être loué ? »). Ne pas y toucher sans sa réponse.
+- **Alerte e-mail des demandes de contact** : clé Web3Forms posée le
+  05/12/2026 (`HOMELIA_ALERTE.cle` dans `assets/js/supabase-config.js`,
+  publique par nature). L'alerte part vers l'adresse qui a créé la clé.
+- **Question restée sans réponse** : passages du guide qui disent que la
+  location est possible sous conditions (« Revendre, transmettre, louer » et
+  la question « Le logement peut-il être loué ? »). Ne pas y toucher sans sa
+  réponse.
 - « 87 % des Français sous les plafonds » : estimation privée (Logikiz, citée
   par MySweetimmo le 17/11/2026), présentée comme une estimation. À remplacer
   si Homelia a sa propre source.
@@ -196,6 +204,14 @@ Autres points ouverts, signalés mais non tranchés :
 - Textes seulement : les images, l'en-tête, le pied de page, les annonces
   (onglet Annonces de l'admin), les simulateurs et les tableaux de plafonds
   ne se modifient pas par ce bouton.
+- **Onglet Annonces de l'admin** (05/12/2026) : annonces rangées par
+  territoire (département), le plus fourni en premier ; chaque annonce en
+  carte (photo, nom, commune, typologie et prix, puis les pastilles « En
+  ligne », « Sur l'accueil » sous le texte). La fiche de modification est
+  rangée en rubriques titrées : Le programme, Le lieu, Logements et prix,
+  Textes de la fiche, Photo (avec aperçu), Publication ; boutons Enregistrer
+  et Annuler toujours visibles en bas. Ne pas changer les `id` des champs :
+  `app.js` s'en sert.
 
 ## Articles et référencement
 
@@ -204,9 +220,12 @@ Autres points ouverts, signalés mais non tranchés :
   fabrication par `node outils/articles.mjs` (voir `outils/LISEZMOI.md`).
   Modifier `actualites/*.html` directement ne sert à rien : la fabrication
   suivante écrase.
-- **Un article par semaine**, publié par une tâche planifiée qui suit
+- **Un article par semaine**, publié par la tâche planifiée « Article de la
+  semaine Homelia » (le mardi à 7 h 37, heure de Paris, créée le 05/12/2026 :
+  https://claude.ai/code/routines/trig_015yWiWKQxvjCdVDuih5jxxv) qui suit
   `.claude/skills/article-hebdo/SKILL.md` et le calendrier
-  `outils/articles/calendrier.md`. Personne ne relit avant publication : le
+  `outils/articles/calendrier.md`, et envoie directement sur `main` (sa
+  décision du 05/12/2026). Personne ne relit avant publication : le
   contrôle de `articles.mjs` (sources officielles, longueur, photo créditée,
   tournures interdites) ne doit jamais être assoupli.
 - Les adresses de l'ancien site Wix sont redirigées dans `vercel.json`. Toute

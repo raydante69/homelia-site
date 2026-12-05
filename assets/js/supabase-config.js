@@ -13,4 +13,4 @@ window.HOMELIA_SUPABASE = {
 /* Alerte e-mail à chaque demande de contact (facultatif).
    Coller ici la clé reçue de web3forms.com pour l'adresse qui doit être
    prévenue. Cette clé est faite pour être publique. Vide : aucune alerte. */
-window.HOMELIA_ALERTE = { cle: "" };
+window.HOMELIA_ALERTE = { cle: "bceffba9-e20e-4f8d-b5f8-b1ed38a47821" };
