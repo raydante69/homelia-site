@@ -9,3 +9,8 @@ window.HOMELIA_SUPABASE = {
   url: "https://rtxydrwydvueaueydtvs.supabase.co",
   anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ0eHlkcnd5ZHZ1ZWF1ZXlkdHZzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkyNDk5ODYsImV4cCI6MjEwNDgyNTk4Nn0.bXNlfXuCqqCtPMUS_FIvxk-5EI4QQ4UzVUL0r2qMJHY"
 };
+
+/* Alerte e-mail à chaque demande de contact (facultatif).
+   Coller ici la clé reçue de web3forms.com pour l'adresse qui doit être
+   prévenue. Cette clé est faite pour être publique. Vide : aucune alerte. */
+window.HOMELIA_ALERTE = { cle: "" };

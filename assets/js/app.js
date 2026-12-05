@@ -297,10 +297,41 @@ window.Homelia = (function () {
   }
 
   /* ---------------- messages ---------------- */
-  async function envoyerMessage(m) {
+  async function envoyerMessage(m, infos) {
     if (!actif) return { error: { message: "Messagerie non configurée" } };
     m.utilisateur = session ? session.user.id : null;
-    return await db.from("messages").insert(m);
+    var r = await db.from("messages").insert(m);
+    if (!r.error) alerter(m, infos || {});
+    return r;
+  }
+
+  /* Alerte e-mail à chaque demande. Facultatif : tant que HOMELIA_ALERTE.cle
+     est vide (supabase-config.js), rien n'est envoyé. Avec une clé, le service
+     Web3Forms transmet un court message à l'adresse qui a créé la clé : qui
+     rappeler, à quel numéro, pour quel programme. Le texte libre et les revenus
+     restent dans l'espace admin. */
+  function alerter(m, infos) {
+    var a = window.HOMELIA_ALERTE || {};
+    if (!a.cle || !window.fetch) return;
+    var corps = {
+      access_key: a.cle,
+      subject: (infos.type || "Nouvelle demande") + " sur le site : " + m.nom,
+      from_name: "Site Homelia",
+      "Demande": infos.type || "Message",
+      "Nom": m.nom,
+      "Téléphone": m.telephone || "non indiqué",
+      "E-mail": m.email || "non indiqué",
+      "Programme": infos.programme || "non précisé"
+    };
+    if (infos.moment) corps["Moment préféré"] = infos.moment;
+    corps["À traiter dans l'espace admin"] = window.location.origin + "/admin.html";
+    try {
+      window.fetch("https://api.web3forms.com/submit", {
+        method: "POST", keepalive: true,
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(corps)
+      }).catch(function () { /* l'alerte ne doit jamais gêner la demande */ });
+    } catch (e) { /* idem */ }
   }
 
   async function mesMessages() {

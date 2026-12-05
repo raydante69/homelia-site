@@ -385,13 +385,28 @@
     };
     var foyer = 3;
     var seg = $("#seg"), rfr = $("#rfr"), verdict = $("#verdict"), big = $("#vBig"),
-        choix = $("#sim-prog"), note = $("#sim-note"), jauge = $(".gauge", sim);
+        choix = $("#sim-prog"), note = $("#sim-note"), jauge = $(".gauge", sim),
+        cta = $("#vCta"), choisi = false, dernier = null;
     var euro = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0") + "\u00A0€"; };
     /* la zone vient de la fiche programme (data-zone) ou du programme choisi */
     function cible() {
       if (choix) { var o = choix.options[choix.selectedIndex]; return { zone: o.dataset.zone, commune: o.dataset.commune }; }
       return { zone: sim.dataset.zone || "B1", commune: sim.dataset.commune || "" };
     }
+    /* le bouton sous le résultat : il mène au formulaire de rappel et garde le
+       calcul, qui sera joint à la demande (rien ne passe par l'adresse de la page) */
+    function suite(libelle, etat, label, v, c) {
+      if (!cta) return;
+      var page = window.location.pathname.match(/programmes\/([a-z0-9-]+)/),
+          slug = page ? page[1] : (choix && choisi ? choix.value : "");
+      cta.textContent = libelle;
+      cta.href = "/contact.html" + (slug ? "?programme=" + slug : "") + "#rappel";
+      dernier = { foyer: label, rfr: euro(v), resume: "foyer de " + label + ", revenu fiscal de référence "
+        + euro(v) + ", " + c.commune + " (" + (c.zone === "IDF" ? "Île-de-France" : "zone " + c.zone) + ")\u00A0: " + etat + "." };
+    }
+    if (cta) cta.addEventListener("click", function () {
+      try { window.sessionStorage.setItem("homelia-simulation", JSON.stringify(dernier)); } catch (err) { /* stockage indisponible */ }
+    });
     function render(pulse) {
       var c = cible(), v = Number(rfr.value), grille = plafonds[c.zone];
       $("#rfrVal").textContent = euro(v);
@@ -406,6 +421,7 @@
         $("#vState").lastChild.textContent = "À vérifier avec nous";
         big.textContent = "Plafonds franciliens";
         $("#vText").textContent = "Pour un programme en Île-de-France, nous vérifions votre éligibilité avec les plafonds propres à la région.";
+        suite("Vérifier avec nous", "à vérifier avec les plafonds franciliens", label, v, c);
         return;
       }
       if (jauge) jauge.hidden = false;
@@ -418,6 +434,8 @@
       $("#vText").textContent = ok
         ? "Votre foyer de " + label + " reste sous le plafond de la zone " + c.zone + "."
         : "Votre foyer de " + label + " dépasse le plafond de la zone " + c.zone + ". D'autres programmes, dans une autre zone, peuvent rester accessibles.";
+      suite(ok ? "Être rappelé avec ce résultat" : "En parler avec nous",
+        ok ? "éligible, " + euro(p - v) + " de marge" : euro(v - p) + " au-dessus du plafond", label, v, c);
       if (pulse && !reduce) { big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
     }
     seg.addEventListener("click", function (e) {
@@ -426,7 +444,7 @@
       foyer = Number(b.dataset.p); render(true);
     });
     rfr.addEventListener("input", function () { render(false); });
-    if (choix) choix.addEventListener("change", function () { render(true); });
+    if (choix) choix.addEventListener("change", function () { choisi = true; render(true); });
     render(false);
   }
 
@@ -459,6 +477,72 @@
     });
   });
 
+  /* ---- contrôle des champs obligatoires d'un formulaire ---- */
+  function champsValides(zone) {
+    var valid = true;
+    $$("[data-req]", zone).forEach(function (f) {
+      var wrap = f.closest(".fw"), ok = f.type === "checkbox" ? f.checked : f.value.trim().length > 1;
+      if (ok && f.type === "email") ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value);
+      if (ok && f.type === "tel") ok = /^\+?\d{10,15}$/.test(f.value.replace(/[\s.\-()]/g, ""));
+      wrap.classList.toggle("bad", !ok);
+      if (!ok) valid = false;
+    });
+    if (!valid) $(".bad [data-req]", zone).focus();
+    return valid;
+  }
+
+  /* ---- demande de rappel : trois champs, le téléphone obligatoire ---- */
+  var rappel = $("#rappel-form");
+  if (rappel) {
+    var rSlug = null, rProg = "", rSim = null, rCtx = $("#rappel-contexte");
+    try {
+      rSlug = (new URLSearchParams(window.location.search).get("programme") || "").replace(/[^a-z0-9-]/gi, "") || null;
+      var rOpt = rSlug ? $('#programme option[data-slug="' + rSlug + '"]') : null;
+      if (rOpt) rProg = rOpt.value.replace(/\s[—·]\s/, ", "); else rSlug = null;
+      rSim = JSON.parse(window.sessionStorage.getItem("homelia-simulation") || "null");
+      if (!rSim || typeof rSim.resume !== "string") rSim = null;
+    } catch (err) { rSim = null; }
+    var rLignes = [];
+    if (rProg) rLignes.push("Votre demande concerne\u00A0: " + rProg + ".");
+    if (rSim) rLignes.push("Votre simulation sera jointe\u00A0: " + rSim.resume);
+    if (rLignes.length && rCtx) { rCtx.textContent = rLignes.join(" "); rCtx.hidden = false; }
+
+    rappel.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!champsValides(rappel)) return;
+      var prenom = rappel.elements.prenom.value.trim(), tel = rappel.elements.tel.value.trim(),
+          moment = rappel.elements.moment.value, ok = $("#rappel-ok"), bouton = $("button[type=submit]", rappel);
+      var contenu = ["Demande de rappel téléphonique.", "Moment préféré : " + moment + "."];
+      if (rProg) contenu.push("Programme : " + rProg + ".");
+      if (rSim) contenu.push("Simulation : " + rSim.resume);
+      var fini = function (texte) { ok.textContent = texte; ok.classList.add("show"); bouton.disabled = false; };
+      var H = window.Homelia;
+      if (H && H.actif) {
+        bouton.disabled = true;
+        (async function () {
+          try {
+            var a = rSlug ? await H.annonce(rSlug) : null;
+            var r = await H.envoyerMessage({
+              nom: prenom, email: "", telephone: tel, annonce: a ? a.id : null,
+              foyer: rSim && rSim.foyer ? String(rSim.foyer) : null, rfr: rSim && rSim.rfr ? String(rSim.rfr) : null,
+              contenu: contenu.join("\n")
+            }, { type: "Demande de rappel", programme: rProg, moment: moment });
+            if (r.error) throw r.error;
+          } catch (err) { fini("Envoi impossible pour le moment. Appelez-nous au 04 65 84 87 11."); return; }
+          fini("Merci " + prenom + ", c'est noté. Nous vous rappelons au " + tel + ".");
+          rappel.reset();
+          try { window.sessionStorage.removeItem("homelia-simulation"); } catch (err) { /* stockage indisponible */ }
+          if (rCtx) rCtx.hidden = true;
+        })();
+        return;
+      }
+      window.location.href = "mailto:contact@homelia-accession.fr"
+        + "?subject=" + encodeURIComponent("Demande de rappel : " + prenom)
+        + "&body=" + encodeURIComponent(["Prénom : " + prenom, "Téléphone : " + tel].concat(contenu.slice(1)).join("\n"));
+      fini("Votre logiciel de messagerie s'ouvre avec votre demande. Si rien ne se passe, appelez-nous au 04 65 84 87 11.");
+    });
+  }
+
   /* ---- formulaire de contact ---- */
   var form = $("#contact-form");
   if (form) {
@@ -476,14 +560,7 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var valid = true;
-      $$("[data-req]", form).forEach(function (f) {
-        var wrap = f.closest(".fw"), ok = f.type === "checkbox" ? f.checked : f.value.trim().length > 1;
-        if (ok && f.type === "email") ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value);
-        wrap.classList.toggle("bad", !ok);
-        if (!ok) valid = false;
-      });
-      if (!valid) { $(".bad [data-req]", form).focus(); return; }
+      if (!champsValides(form)) return;
       var get = function (n) { var el = form.elements[n]; return el ? el.value : ""; };
 
       /* Si la base est configurée, la demande est enregistrée et suivie dans l'espace du visiteur. */
@@ -496,7 +573,7 @@
           var r = await H.envoyerMessage({
             nom: get("nom"), email: get("email"), telephone: get("tel"),
             annonce: a ? a.id : null, foyer: get("foyer"), rfr: get("rfr"), contenu: get("message")
-          });
+          }, { type: "Message", programme: get("programme") });
           var ok = $("#form-ok");
           if (r.error) {
             ok.textContent = "Envoi impossible pour le moment. Écrivez-nous à contact@homelia-accession.fr.";

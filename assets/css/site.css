@@ -1267,3 +1267,25 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   .stat{ min-height:0; gap:12px; padding:16px; }
 }
 
+/* ---------- demande de rappel (page Contact) et bouton sous le simulateur ---------- */
+#rappel{ scroll-margin-top:104px; }
+.rappel-zone{ padding-bottom:0; }
+#rappel-form{ background:var(--paper); border-radius:var(--r-bloc); padding:var(--pad); gap:14px; }
+#rappel-form :is(input,select){ background:var(--surf); min-height:53px; }
+#rappel-form :is(input,select):focus{ background:var(--paper); }
+.rappel-intro h2{ font-size:clamp(24px,2.6vw,30px); letter-spacing:-.03em; }
+.rappel-intro p{ margin:6px 0 4px; color:var(--mut); font-size:15px; }
+.rappel-champs{ display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:16px; align-items:start; }
+.rappel-envoi{ padding-top:27px; }
+.rappel-envoi .btn{ white-space:nowrap; min-height:53px; }
+.rappel-note{ margin:0; }
+.split > div > h2.titre-form{ font-size:clamp(22px,2.3vw,27px); letter-spacing:-.03em; margin:0 0 18px; }
+.verdict-cta{ align-self:flex-start; margin-top:16px; }
+@media (max-width:860px){
+  .rappel-champs{ grid-template-columns:1fr 1fr; }
+  .rappel-envoi{ grid-column:1 / -1; padding-top:0; }
+  .rappel-envoi .btn{ width:100%; }
+}
+@media (max-width:520px){
+  .rappel-champs{ grid-template-columns:1fr; }
+}
