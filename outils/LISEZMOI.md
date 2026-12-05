@@ -156,6 +156,43 @@ Les redirections des adresses de l'ancien site Wix vers les nouvelles pages
 sont dans `vercel.json` (`redirects`). Chaque adresse accentuée y figure deux
 fois : telle qu'on la lit, et telle que le navigateur l'envoie.
 
+## demandes-2026-12.mjs
+
+Les demandes de contact : formulaire de rappel en trois champs en tête de la
+page Contact (prénom, téléphone, moment préféré), bouton « Être rappelé » de
+l'en-tête qui y mène en gardant le programme en mémoire, bouton « Être rappelé
+avec ce résultat » sous le simulateur d'éligibilité. Idempotent : à relancer
+après l'ajout d'une page ou d'un programme.
+
+    node outils/demandes-2026-12.mjs
+
+L'alerte e-mail envoyée à chaque demande se règle dans
+`assets/js/supabase-config.js` (`HOMELIA_ALERTE.cle`, une clé Web3Forms,
+publique par conception). Tant que la clé est vide, aucune alerte ne part.
+
+## textes-2026-12.mjs
+
+Reprise des textes du 05/12/2026, sur toutes les pages sauf les articles :
+
+- plus aucun tiret long : titres d'onglet en « … | Homelia », listes en « · »,
+  phrases reprises avec une virgule, deux-points ou un point ;
+- formulations retenues (B1 à B7), bandeau de fin « Parlons de votre projet »,
+  tournures qui faisaient « écrit par une IA » réécrites ;
+- titre d'onglet et description pour Google de chaque page (tables
+  `PROGRAMMES`, `TERRITOIRES` et `TETES` en tête du script) ;
+- retrait de la maison animée, des chiffres qui défilent et des quatre
+  encarts répétés sur la page Éligibilité.
+
+Idempotent. **Pour un nouveau programme ou un nouveau territoire, ajouter sa
+ligne dans les tables puis relancer**, suivi de `articles.mjs` (les articles
+reprennent l'en-tête et le pied de `actualites.html`), `seo-2026-12.mjs` et
+`versionner.mjs` :
+
+    node outils/textes-2026-12.mjs
+
+Le script signale toute description de plus de 160 caractères et tout tiret
+long qui resterait sur une page.
+
 ## serveur.mjs
 
 Pour regarder le site sur son ordinateur avant de pousser :

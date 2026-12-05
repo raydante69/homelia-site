@@ -218,7 +218,6 @@
         e.target.classList.remove("pre");
         e.target.classList.add("in");
         io.unobserve(e.target);
-        if (e.target.querySelector("[data-count]")) countUp(e.target);
         if (e.target.querySelector(".track")) growBars(e.target);
       });
     }, { threshold: 0.18, rootMargin: "0px 0px -8% 0px" });
@@ -226,20 +225,6 @@
     setTimeout(function () { reveals.forEach(function (el) { el.classList.remove("pre"); }); }, 4000);
   } else {
     growBars(document);
-  }
-
-  function countUp(scope) {
-    $$("[data-count]", scope).forEach(function (el) {
-      var end = parseFloat(el.dataset.count), dec = Number(el.dataset.dec || 0),
-          suf = el.dataset.suffix || "", pre = el.dataset.prefix || "", t0 = null;
-      function frame(t) {
-        if (!t0) t0 = t;
-        var k = Math.min((t - t0) / 1100, 1), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = pre + (end * e).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
-        if (k < 1) requestAnimationFrame(frame);
-      }
-      requestAnimationFrame(frame);
-    });
   }
 
   function growBars(scope) {
@@ -599,7 +584,7 @@
         "", get("message")
       ].join("\n");
       window.location.href = "mailto:contact@homelia-accession.fr"
-        + "?subject=" + encodeURIComponent("Demande de contact — " + (get("programme") || "site Homelia"))
+        + "?subject=" + encodeURIComponent("Demande de contact : " + (get("programme") || "site Homelia"))
         + "&body=" + encodeURIComponent(body);
       $("#form-ok").classList.add("show");
       form.reset();
@@ -708,7 +693,7 @@
     vide.className = "aucun";
     vide.hidden = true;
     vide.innerHTML = "<p><strong>Aucun programme ne correspond à cette recherche.</strong></p>"
-      + "<p>Élargissez le budget ou le département — ou <a href=\"/contact.html\">dites-nous ce que vous cherchez</a>, "
+      + "<p>Élargissez le budget ou le département, ou <a href=\"/contact.html\">dites-nous ce que vous cherchez</a>, "
       + "nous vous préviendrons au prochain lancement.</p>";
     liste.parentNode.insertBefore(vide, liste.nextSibling);
 
@@ -759,43 +744,6 @@
     filtrer();
   }
 
-
-  /* ---- le chantier : la maison se construit au fil du défilement ---- */
-  var chantier = $("#chantier");
-  if (chantier) {
-    var pieces = $$(".piece", chantier),
-        fumee = $(".fumee", chantier),
-        lueurs = $$(".lueur", chantier),
-        posees = -1,
-        attente = false;
-
-    function avancement() {
-      var h = document.documentElement.scrollHeight - window.innerHeight;
-      return h > 40 ? Math.min(Math.max(window.scrollY / h, 0), 1) : 1;
-    }
-
-    function batir() {
-      attente = false;
-      var p = avancement();
-      /* la dernière pièce se pose un peu avant le bas de page, pour que la
-         maison soit finie quand on arrive au pied de page */
-      var n = Math.min(Math.round(p * (pieces.length + 0.6)), pieces.length);
-      if (n !== posees) {
-        posees = n;
-        pieces.forEach(function (g, i) { g.classList.toggle("posee", i < n); });
-        fumee.classList.toggle("posee", n > 5);
-        lueurs.forEach(function (r) { r.style.fill = n >= pieces.length ? "#F6DFA8" : "#EEF3F4"; });
-      }
-      chantier.classList.toggle("visible", window.scrollY > 160);
-      chantier.classList.toggle("fini", p > 0.97);
-    }
-
-    window.addEventListener("scroll", function () {
-      if (!attente) { attente = true; requestAnimationFrame(batir); }
-    }, { passive: true });
-    window.addEventListener("resize", batir);
-    batir();
-  }
 
 
   /* ---- carte des territoires : encart au survol ---- */

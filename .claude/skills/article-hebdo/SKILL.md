@@ -57,7 +57,7 @@ Trois sources lues au minimum.
 ## 4. Écrire
 
 Le texte va dans `outils/articles/<slug>.htm` : seulement le contenu de
-l'article, en HTML simple — `<p>`, `<h2>`, `<h3>`, `<ul>`/`<ol>`/`<li>`,
+l'article, en HTML simple : `<p>`, `<h2>`, `<h3>`, `<ul>`/`<ol>`/`<li>`,
 `<strong>`, `<a>`, `<blockquote>`, et un seul `<div class="callout"><p>…</p></div>`.
 Pas de `<h1>`, pas de style, pas d'image dans le texte.
 
@@ -82,7 +82,7 @@ Pas de `<h1>`, pas de style, pas d'image dans le texte.
 - Au moins trois liens vers le site (`/programmes.html`, `/eligibilite.html`,
   `/guide-du-brs.html`, `/accompagnement.html`, une page `territoires/…` ou
   `programmes/…`, un autre article), posés sur des mots qui disent où l'on va
-  — jamais « cliquez ici ».
+  (jamais « cliquez ici »).
 - Deux à cinq liens vers des sources officielles, dans le texte là où le
   chiffre est cité et dans « Sources ». Vérifier que chaque adresse répond.
   Jamais de lien vers un concurrent, un comparateur ou un site de presse à
@@ -98,7 +98,7 @@ Pas de `<h1>`, pas de style, pas d'image dans le texte.
   « n'hésitez pas », « il est important de noter », « dans un monde où »,
   « véritable », « innovant », « incontournable », « en conclusion », les
   émojis, les mots en gras dans chaque phrase.
-- Deux tirets longs (—) au plus dans tout l'article.
+- Aucun tiret long (—) : le site n'en contient plus. Une virgule, deux-points ou deux phrases.
 - Pas de promesse : ni « garanti », ni « sans risque », ni vocabulaire
   d'investissement (rendement, défiscalisation). Le BRS est une résidence
   principale.

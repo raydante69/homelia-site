@@ -32,7 +32,7 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   fonctionnement établi, il regarde le résultat en ligne.
 - Il juge le rendu à l'œil, sur ordinateur **et** sur téléphone. Ce qu'il
   rejette : tout ce qui fait « site bricolé », « fait par une IA » ou
-  « dropshipping » — titres coupés au milieu de l'écran, trous, espacements
+  « dropshipping » : titres coupés au milieu de l'écran, trous, espacements
   irréguliers, mots seuls en fin de ligne, éléments qui sautent au chargement,
   trop de polices, trop d'encarts. **La lisibilité passe avant tout.**
 
@@ -56,8 +56,8 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   sous le fil d'Ariane.
 - **Accueil** : héros d'origine (texte à gauche, carrousel d'annonces à
   droite, défilement 3 s avec barre de progression synchronisée), sans
-  surtitre. Peu d'encarts : seule « Où passe la différence de prix » est dans
-  un encart blanc. Sur téléphone, l'annonce du héros est une barre compacte
+  surtitre. Peu d'encarts : seule « Pourquoi le même logement coûte 30 à
+  50 % de moins » est dans un encart blanc. Sur téléphone, l'annonce du héros est une barre compacte
   en bas de la photo.
 - **Surtitres** (`.eyebrow`) : simple ligne en petites capitales, pas de bulle.
 - **Boutons** : rectangles à coins arrondis (11 px), pas de pilules.
@@ -76,6 +76,16 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   le pied de page ni le menu.
 - Espaces insécables dans les montants, pourcentages et avant « : ? ! ; ».
 - La carte de France est en tête de la page Programmes.
+- **Aucun tiret long (—) sur le site** (décision du 05/12/2026) : virgule,
+  deux-points, parenthèses ou deux phrases ; « · » pour séparer deux
+  informations ; titres d'onglet en « … | Homelia ». `textes-2026-12.mjs` et
+  `articles.mjs` signalent tout tiret long qui reviendrait.
+- Pas de maison animée au défilement, pas de chiffres qui défilent, pas de
+  halo lumineux dans les bandeaux : retirés le 05/12/2026, à ne pas remettre.
+- Tournures à éviter dans les textes : « zone d'ombre », « né d'un constat
+  simple », « X, et X seulement », titres qui comptent (« Six étapes… »,
+  « Quatre raisons… »), « ce n'est pas négociable », « précisément ».
+  Écrire les nombres en chiffres dans les titres et les encarts.
 - Page Accompagnement : la première photo montre un sourire ; pas de légende
   sous la photo des clés.
 
@@ -97,41 +107,40 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
 - **Durée du crédit dans les simulateurs : 25 ans au maximum** (décision A4).
 - Le mot « Programmes » reste dans le menu (décision B8).
 
-## En attente de sa décision — ne pas modifier sans accord
+## Décisions du 05/12/2026 et ce qui attend
 
-Relecture du 15/09/2026 (analyse détaillée :
-https://claude.ai/artifact/14W1uYwx8W3hRgE8ijuk4F). Les parties A, C, D, E
-et B8 sont faites (A1, A2, A4 et B8 tranchés le 05/12/2026). Reste, **en
-attente de son choix** :
+Relecture du 15/09/2026 (https://claude.ai/artifact/14W1uYwx8W3hRgE8ijuk4F) et
+document du 05/12/2026 (https://claude.ai/artifact/6eiy6jrkHgXZD7cB9XLXgL) :
+analyse du site, formulations, étapes de bascule, référencement, mode admin.
+Sa consigne du 05/12/2026 au soir : « fais tous les changements, mais ne
+remplace pas l'ancien site tant que l'équipe Homelia n'a pas validé ».
 
-- B1 à B7 — Formulations : « Un dispositif complexe, rendu simple », « Où
-  passe la différence de prix » et son sous-texte, « expliqué sans jargon »
-  (guide), « Où nous intervenons », « Où se situe [programme] », « Combien
-  coûte [programme] par mois ? », première phrase de la page Éligibilité.
-  Des propositions lui ont été faites le 05/12/2026 : appliquer seulement
-  celles qu'il retient.
-
-Le document du 05/12/2026
-(https://claude.ai/artifact/6eiy6jrkHgXZD7cB9XLXgL) réunit ces propositions
-et ce qui lui a été soumis le même jour, **sans rien appliquer** : analyse du
-site côté demandes de contact (alerte e-mail à chaque demande, formulaire de
-rappel court, bouton après le simulateur…), tournures et effets qui font
-« écrit par une IA », étapes de bascule du nom de domaine, stratégie de
-référencement, réglages de la tâche planifiée de l'article hebdomadaire, et
-conception du mode « modifier tout le site » pour les comptes admin (attend
-son accord et un script SQL qu'il doit passer lui-même dans Supabase).
+- **Fait, visible sur l'adresse d'aperçu** : formulations B1 à B7 (celles
+  recommandées dans le document ; il peut en changer une à tout moment),
+  bandeau de fin « Parlons de votre projet », plus aucun tiret long,
+  tournures réécrites, titres et descriptions pour Google, Bretagne citée
+  partout, « 30 à 50 % » partout, formulaire de rappel en trois champs,
+  bouton « Être rappelé avec ce résultat » sous le simulateur.
+- **Ne pas faire sans son feu vert** : la bascule du nom de domaine
+  homelia-accession.fr vers ce site (DNS chez WordPress.com, e-mails
+  Microsoft 365 à ne pas toucher). Il attend l'accord de l'équipe Homelia.
+- **Attend une action de sa part** : la clé Web3Forms de l'alerte e-mail
+  (`HOMELIA_ALERTE.cle` dans `assets/js/supabase-config.js`, vide pour
+  l'instant, donc aucune alerte ne part) ; la tâche planifiée de l'article
+  hebdomadaire, qu'il crée lui-même.
+- **Questions restées sans réponse** : articles publiés directement ou après
+  son « publie » ; passages du guide qui disent que la location est possible
+  sous conditions (« Revendre, transmettre, louer » et la question « Le
+  logement peut-il être loué ? »). Ne pas y toucher sans sa réponse.
+- « 87 % des Français sous les plafonds » : estimation privée (Logikiz, citée
+  par MySweetimmo le 17/11/2026), présentée comme une estimation. À remplacer
+  si Homelia a sa propre source.
 
 Autres points ouverts, signalés mais non tranchés :
 
 - Drancy (Île-de-France) : pas de grille de plafonds francilienne ; le
   simulateur renvoie vers l'équipe au lieu de calculer.
 - Existe-t-il une grille « standard » plus basse pour les zones A et B1 ?
-- Trois textes citent 3 régions et oublient la Bretagne : `programmes.html`,
-  `promoteurs.html`, `actualites/qu-est-ce-que-le-bail-reel-solidaire.html`.
-- L'article « Qu'est-ce que le BRS ? » dit « jusqu'à 40 % moins cher », le
-  reste du site « 30 à 50 % ».
-- « Ce qui se passe ensuite » (Éligibilité) répète les quatre encarts de
-  l'accueil.
 - Mentions légales : champs entre crochets à compléter (RCS, carte
   professionnelle, assurance, etc.).
 

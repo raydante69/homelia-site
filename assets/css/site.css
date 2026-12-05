@@ -171,9 +171,6 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 /* L'accueil et chaque page s'ouvrent sur un bandeau pleine largeur, dans le
    prolongement de l'en-tête, comme avant la refonte. */
 .hero,.phead{ background:var(--deep); color:#fff; position:relative; overflow:hidden; }
-.hero::before,.phead::before{ content:""; position:absolute; pointer-events:none; border-radius:50%;
-  width:680px; height:680px; right:-180px; top:-280px;
-  background:radial-gradient(circle, rgba(217,178,124,.16), transparent 62%); }
 .hero-in,.phead > .wrap{ position:relative; }
 .hero .eyebrow,.phead .eyebrow,.final .eyebrow{ color:var(--sand-2); }
 
@@ -515,8 +512,6 @@ td.num,th.num{ text-align:right; }
 .step p{ margin:0; font-size:14.5px; color:var(--mut); }
 .final{ background:var(--deep); border-radius:var(--r-bloc); padding:clamp(48px,7vw,88px) var(--pad);
   text-align:center; color:#EAF1F4; position:relative; overflow:hidden; isolation:isolate; }
-.final::before{ content:""; position:absolute; z-index:-1; width:640px; height:640px; left:50%; top:-70%; transform:translateX(-50%);
-  background:radial-gradient(circle, rgba(217,178,124,.22), transparent 60%); }
 .final h2{ font-size:clamp(32px,4.8vw,58px); line-height:1.02; color:#fff; letter-spacing:-.04em; }
 .final p{ color:rgba(234,241,244,.76); max-width:64ch; text-wrap:balance; margin:18px auto 30px; font-size:17px; }
 .final-cta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
@@ -849,7 +844,7 @@ td.num,th.num{ text-align:right; }
 }
 
 /* ==========================================================================
-   Motion : apparitions en cascade et petit chantier qui se construit
+   Motion : apparitions en cascade
    ========================================================================== */
 
 /* les éléments d'une grille arrivent les uns après les autres, jamais d'un bloc.
@@ -880,34 +875,6 @@ td.num,th.num{ text-align:right; }
 /* petite tuile qui se pose */
 .reveal.in .tile{ animation:pose .5s cubic-bezier(.2,1.15,.3,1) backwards .12s; }
 @keyframes pose{ from{ transform:translateY(-8px) rotate(-8deg); opacity:0 } to{ transform:none; opacity:1 } }
-
-/* ---------- le chantier ---------- */
-.chantier{ position:fixed; right:20px; bottom:6px; z-index:70; width:108px;
-  pointer-events:none; opacity:0; transform:translateY(10px);
-  transition:opacity .5s var(--ease), transform .5s var(--ease); }
-.chantier.visible{ opacity:1; transform:none; }
-.chantier svg{ width:100%; height:auto; display:block; overflow:visible; }
-.chantier .piece{ opacity:0; transform:translateY(10px) scale(.82); transform-box:fill-box;
-  transform-origin:center bottom; transition:opacity .45s var(--ease), transform .55s cubic-bezier(.2,1.25,.35,1); }
-.chantier .piece.posee{ opacity:1; transform:none; }
-.chantier .fumee{ opacity:0; transition:opacity .6s var(--ease); }
-.chantier .fumee.posee{ opacity:.9; animation:fumee 3.4s ease-in-out infinite; }
-@keyframes fumee{
-  0%{ transform:translate(0,0) scale(.7); opacity:0 }
-  25%{ opacity:.85 }
-  100%{ transform:translate(-5px,-16px) scale(1.25); opacity:0 }
-}
-.chantier .lueur{ transition:fill .5s var(--ease); }
-.chantier-texte{ position:absolute; right:0; bottom:100%; margin-bottom:8px; white-space:nowrap;
-  background:rgba(30,58,72,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); color:#fff; font-size:11px; padding:5px 10px; border-radius:8px;
-  opacity:0; transform:translateY(4px); transition:.35s var(--ease); }
-.chantier.fini .chantier-texte{ opacity:1; transform:none; }
-
-@media (max-width:1040px){ .chantier{ display:none; } }
-@media (prefers-reduced-motion: reduce){
-  .chantier .piece{ opacity:1 !important; transform:none !important; }
-  .chantier .fumee{ animation:none !important; }
-}
 
 /* ==========================================================================
    Carte des territoires

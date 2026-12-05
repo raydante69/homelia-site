@@ -120,7 +120,7 @@ function controler(a, corps, credits) {
   const bas = texteNu(corps).toLowerCase().replace(/’/g, "'");
   for (const t of INTERDITS) if (bas.includes(t)) dire("tournure interdite : « " + t + " »");
   const tirets = (corps.match(/—/g) || []).length;
-  if (tirets > 2) dire(tirets + " tirets longs (—) : deux au plus, préférer la virgule ou deux phrases");
+  if (tirets > 0) dire(tirets + " tiret(s) long(s) (—) : aucun sur le site, préférer la virgule, les deux-points ou deux phrases");
   if (/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(corps)) dire("émoji dans le texte");
   if (fs.existsSync(img)) {
     const [l] = dimensions(img);
@@ -164,10 +164,10 @@ function pageArticle(a, tous, avant, apres, final) {
   const titre = titreHtml(a.titre), maj = a.maj ? ` · Mis à jour le ${dateFr(a.maj)}` : "";
   const tete = avant
     .replace(/<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\n?/g, "")
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${titre} — Homelia</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${titre} | Homelia</title>`)
     .replace(/(<meta name="description" content=")[^"]*/, `$1${attribut(a.chapeau)}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${SITE}/actualites/${a.slug}.html`)
-    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${attribut(a.titre)} — Homelia`)
+    .replace(/(<meta property="og:title" content=")[^"]*/, `$1${attribut(a.titre)} | Homelia`)
     .replace(/(<meta property="og:description" content=")[^"]*/, `$1${attribut(a.chapeau)}`)
     .replace(/(<meta property="og:type" content=")[^"]*/, "$1article")
     .replace(/(<meta property="og:image" content=")[^"]*/, `$1${SITE}/assets/img/${a.image}`)
