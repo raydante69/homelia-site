@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=8cdace94">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
-<script src="/assets/js/app.js?v=16d36f2c" defer></script>
+<script src="/assets/js/app.js?v=bccdff53" defer></script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Connexion","item":"https://www.homelia-accession.fr/connexion.html"}]}</script>
 </head>
 <body>
@@ -120,6 +120,16 @@ document.addEventListener("DOMContentLoaded", function () {
     t.addEventListener("click", function () { montrerOnglet(t.dataset.onglet); });
   });
   var reinit = new URLSearchParams(location.search).has("reinit");
+  /* Lien de réinitialisation expiré ou déjà utilisé (06/12/2026) */
+  if (new URLSearchParams(location.search).get("lien") === "expire") {
+    dire("Ce lien a expiré ou a déjà servi. Indiquez votre adresse e-mail puis cliquez sur « Mot de passe oublié » pour en recevoir un nouveau.", false);
+  } else if (reinit) {
+    /* Lien valide : le formulaire s'ouvre dès que la session est chargée.
+       Sans session au bout de 6 s, on explique quoi faire. */
+    setTimeout(function () {
+      if ($("#onglet-reinit").hidden) dire("Ce lien n'est plus valable. Demandez-en un nouveau avec « Mot de passe oublié ».", false);
+    }, 6000);
+  }
 
   function apresConnexion() {
     var cible = H.destination(H.estResponsable() ? "/admin.html" : "/espace.html");
@@ -153,6 +163,8 @@ document.addEventListener("DOMContentLoaded", function () {
   /* Messages de Supabase traduits pour le visiteur (06/12/2026). */
   function enFrancais(m) {
     m = m || "";
+    var sec = /after (\d+) seconds?/i.exec(m);
+    if (sec) return "par sécurité, un nouvel e-mail ne peut être envoyé que dans " + sec[1] + " secondes. Patientez un instant, puis réessayez.";
     if (/rate limit/i.test(m)) return "trop d'e-mails envoyés en peu de temps. Réessayez dans une heure ou appelez-nous au 04 65 84 87 11.";
     if (/already registered|already exists/i.test(m)) return "un compte existe déjà avec cette adresse. Connectez-vous ou utilisez « Mot de passe oublié ».";
     if (/sending|smtp|confirmation (e-?mail|mail)/i.test(m)) return "l'e-mail de confirmation n'a pas pu partir. Appelez-nous au 04 65 84 87 11.";

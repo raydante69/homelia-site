@@ -7,12 +7,26 @@ window.Homelia = (function () {
   "use strict";
 
   var cfg = window.HOMELIA_SUPABASE || {};
+
+  /* Lien « mot de passe oublié » reçu par e-mail (06/12/2026) : Supabase peut
+     ramener sur n'importe quelle page (souvent l'accueil). On envoie toujours
+     le visiteur sur la page Connexion, où se trouve le formulaire du nouveau
+     mot de passe, en gardant les jetons du lien. Un lien expiré ou déjà
+     utilisé y affiche un message clair. */
+  var lienMail = location.hash || "";
+  var surConnexion = /\/connexion(\.html)?$/.test(location.pathname);
+  var lienRecuperation = /type=recovery/.test(lienMail);
+  var lienEchoue = /error_code=|error=/.test(lienMail);
+  if ((lienRecuperation || lienEchoue) && !surConnexion) {
+    location.replace("/connexion.html?" + (lienEchoue ? "lien=expire" : "reinit=1") + lienMail);
+  }
+
   var actif = Boolean(cfg.url && cfg.anonKey && window.supabase);
   var db = actif ? window.supabase.createClient(cfg.url, cfg.anonKey) : null;
   var session = null, profil = null;
   var pret = false;        /* la session a-t-elle fini d'être chargée ? */
   var reseauKo = false;    /* la session n'a pas pu être vérifiée */
-  var recuperation = false; /* arrivée par un lien de réinitialisation */
+  var recuperation = lienRecuperation; /* arrivée par un lien de réinitialisation */
   var abonnes = [];
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
