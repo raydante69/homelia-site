@@ -504,6 +504,13 @@ td.num,th.num{ text-align:right; }
 .form-grid input[type=range]{ padding:0; border:none; }
 .form-grid > .fw > label{ display:block; font-size:13.5px; color:var(--mut); margin-bottom:7px; font-weight:500; }
 .form textarea{ min-height:140px; resize:vertical; }
+/* champ mot de passe avec un œil pour afficher ce qu on tape (06/12/2026) */
+.mdp{ position:relative; display:block; }
+.mdp input{ padding-right:52px !important; }
+.voir-mdp{ position:absolute; right:6px; top:50%; transform:translateY(-50%); width:40px; height:40px;
+  display:grid; place-items:center; border:0; border-radius:9px; background:transparent; color:var(--mut); cursor:pointer; }
+.voir-mdp:hover,.voir-mdp:focus-visible{ color:var(--deep); background:rgba(30,58,72,.07); }
+.voir-mdp svg{ width:21px; height:21px; }
 .form .check{ display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:var(--mut); }
 .form .check input{ width:auto; margin-top:3px; flex:0 0 auto; }
 .form .err{ color:var(--warn); font-size:12.5px; margin-top:5px; display:none; }

@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=8cdace94">
+<link rel="stylesheet" href="/assets/css/site.css?v=e43ec842">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
-<script src="/assets/js/app.js?v=bccdff53" defer></script>
+<script src="/assets/js/app.js?v=3ab9d973" defer></script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Connexion","item":"https://www.homelia-accession.fr/connexion.html"}]}</script>
 </head>
 <body>
@@ -153,9 +153,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
   $("#f-reinit").addEventListener("submit", async function (e) {
     e.preventDefault();
+    if ($("#r-mdp").value.length < 8) { dire("Le mot de passe doit contenir au moins 8 caractères.", false); return; }
     if ($("#r-mdp").value !== $("#r-mdp2").value) { dire("Les deux mots de passe ne correspondent pas.", false); return; }
-    var r = await H.majCompte({ password: $("#r-mdp").value });
-    if (r.error) { dire("Changement impossible : " + r.error.message, false); return; }
+    var bouton = this.querySelector("button[type=submit]");
+    bouton.disabled = true;
+    dire("Enregistrement…", true);
+    var r;
+    try {
+      r = await Promise.race([
+        H.majCompte({ password: $("#r-mdp").value }),
+        new Promise(function (ok) { setTimeout(function () { ok({ error: { message: "délai dépassé" } }); }, 15000); })
+      ]);
+    } catch (err) { r = { error: err }; }
+    bouton.disabled = false;
+    if (r.error) {
+      var m = r.error.message || "";
+      if (/different from the old|same/i.test(m)) m = "le nouveau mot de passe doit être différent de l'ancien.";
+      else if (/délai/.test(m)) m = "le serveur ne répond pas. Rechargez la page avec le lien reçu par e-mail et réessayez.";
+      else m = enFrancais(m);
+      dire("Changement impossible : " + m, false);
+      return;
+    }
     dire("Mot de passe enregistré. Redirection…", true);
     setTimeout(apresConnexion, 900);
   });
@@ -237,6 +255,6 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=b7f72f37" defer></script>
+<script src="/assets/js/site.js?v=1fcf1c87" defer></script>
 </body>
 </html>

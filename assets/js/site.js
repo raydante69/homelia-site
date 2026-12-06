@@ -624,6 +624,28 @@
   };
   $$("[data-carte]").forEach(window.homeliaCarte);
 
+  /* ---- œil sur les champs mot de passe : afficher / masquer (06/12/2026) ---- */
+  var OEIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var OEIL_BARRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.1 6.1C3.6 7.8 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  $$("input[type=password]").forEach(function (champ) {
+    var boite = document.createElement("span");
+    boite.className = "mdp";
+    champ.parentNode.insertBefore(boite, champ);
+    boite.appendChild(champ);
+    var oeil = document.createElement("button");
+    oeil.type = "button";
+    oeil.className = "voir-mdp";
+    oeil.setAttribute("aria-label", "Afficher le mot de passe");
+    oeil.innerHTML = OEIL;
+    oeil.addEventListener("click", function () {
+      var cache = champ.type === "password";
+      champ.type = cache ? "text" : "password";
+      oeil.innerHTML = cache ? OEIL_BARRE : OEIL;
+      oeil.setAttribute("aria-label", cache ? "Masquer le mot de passe" : "Afficher le mot de passe");
+    });
+    boite.appendChild(oeil);
+  });
+
   /* ---- plaquette : mise en page d'impression du navigateur ---- */
   /* Les images en bas de fiche (plan de masse, carte) ne se chargent qu'au
      défilement : sans cela, la plaquette imprimait un cadre vide quand on

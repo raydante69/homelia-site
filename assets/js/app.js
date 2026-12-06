@@ -352,14 +352,19 @@ window.Homelia = (function () {
     prevenir();
     chargerEdition();
     reprendreAnnonces().then(activerFavoris);
-    db.auth.onAuthStateChange(async function (evenement, s) {
+    /* Rien n'est attendu DANS l'écoute : un appel à Supabase qui y serait
+       attendu bloque les suivants (le « Enregistrer le nouveau mot de passe »
+       ne répondait plus, 06/12/2026). Le travail part juste après. */
+    db.auth.onAuthStateChange(function (evenement, s) {
       if (evenement === "PASSWORD_RECOVERY") recuperation = true;
       session = s;
-      await chargerProfil();
-      majEntete();
-      prevenir();
-      chargerEdition();
-      activerFavoris();
+      setTimeout(async function () {
+        await chargerProfil();
+        majEntete();
+        prevenir();
+        chargerEdition();
+        activerFavoris();
+      }, 0);
     });
   }
 
