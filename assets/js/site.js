@@ -385,7 +385,7 @@
       var page = window.location.pathname.match(/programmes\/([a-z0-9-]+)/),
           slug = page ? page[1] : (choix ? choix.value : "");
       cta.textContent = libelle;
-      cta.href = "/contact.html" + (slug ? "?programme=" + slug : "") + "#rappel";
+      cta.href = "/contact.html" + (slug ? "?programme=" + slug : "") + "#ecrire";
       dernier = { foyer: label, rfr: euro(v), resume: "foyer de " + label + ", revenu fiscal de référence "
         + euro(v) + ", " + c.commune + " (" + (c.zone === "IDF" ? "Île-de-France" : "zone " + c.zone) + ")\u00A0: " + etat + "." };
     }
@@ -853,6 +853,19 @@
       window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: reduce ? "auto" : "smooth" });
     });
   });
+
+  /* ---- arrivée sur une page avec une ancre (/contact.html#ecrire) : le
+     navigateur descend trop tôt, avant que la page ait sa taille définitive
+     (listes, photos, transition entre pages) ; on redescend une fois prête */
+  if (window.location.hash.length > 1) {
+    var ancre = null;
+    try { ancre = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); } catch (err) { /* ancre illisible */ }
+    if (ancre) {
+      var descendre = function () { ancre.scrollIntoView({ block: "start", behavior: "instant" }); };
+      requestAnimationFrame(descendre);
+      window.addEventListener("load", function () { setTimeout(descendre, 60); });
+    }
+  }
 
   /* ---- année du pied de page ---- */
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });

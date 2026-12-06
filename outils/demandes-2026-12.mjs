@@ -56,13 +56,13 @@ for (const f of PAGES) {
   if (f === "contact.html" && !s.includes('id="rappel-form"')) {
     s = s.replace(/(<\/div><\/section>\r?\n)(<section><div class="wrap split")/, "$1" + RAPPEL + "$2");
     s = s.replace('<form class="form" id="contact-form" novalidate>',
-      '<h2 class="titre-form">Ou écrivez-nous</h2>\n    <form class="form" id="contact-form" novalidate>');
+      '<h2 class="titre-form" id="ecrire">Ou écrivez-nous</h2>\n    <form class="form" id="contact-form" novalidate>');
   }
 
   /* le bouton sous le résultat du simulateur d'éligibilité */
   if (s.includes('id="verdict"')) {
     s = s.replace(/<a class="btn btn-sm verdict-cta" id="vCta"[^>]*>[^<]*<\/a>\s*/, "");
-    s = s.replace(/(<div class="verdict" id="verdict">[\s\S]*?)(<small>)/, "$1" + BOUTON_SIM.replace("CIBLE", cible) + "$2");
+    s = s.replace(/(<div class="verdict" id="verdict">[\s\S]*?)(<small>)/, "$1" + BOUTON_SIM.replace("CIBLE", cible.replace("#rappel", "#ecrire")) + "$2");
   }
 
   if (s !== avant) { fs.writeFileSync(f, s); modifiees++; }
