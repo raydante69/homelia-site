@@ -383,7 +383,7 @@
     function suite(libelle, etat, label, v, c) {
       if (!cta) return;
       var page = window.location.pathname.match(/programmes\/([a-z0-9-]+)/),
-          slug = page ? page[1] : (choix && choisi ? choix.value : "");
+          slug = page ? page[1] : (choix ? choix.value : "");
       cta.textContent = libelle;
       cta.href = "/contact.html" + (slug ? "?programme=" + slug : "") + "#rappel";
       dernier = { foyer: label, rfr: euro(v), resume: "foyer de " + label + ", revenu fiscal de référence "
@@ -542,6 +542,17 @@
         }
       }
     } catch (err) { /* URL non exploitable */ }
+    /* reprise du simulateur : foyer et revenu déjà saisis */
+    try {
+      var cSim = JSON.parse(window.sessionStorage.getItem("homelia-simulation") || "null");
+      if (cSim) {
+        var cFoyer = form.elements.foyer, cRfr = form.elements.rfr;
+        if (cFoyer && cSim.foyer) [].forEach.call(cFoyer.options, function (o, i) {
+          if (o.textContent === cSim.foyer) { cFoyer.selectedIndex = i; cFoyer.dispatchEvent(new Event("change", { bubbles: true })); }
+        });
+        if (cRfr && cSim.rfr && !cRfr.value) cRfr.value = String(cSim.rfr);
+      }
+    } catch (err) { /* stockage indisponible */ }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
