@@ -1,5 +1,15 @@
 [
   {
+    "slug": "revente-logement-brs",
+    "titre": "Revendre un logement en BRS : prix, délais, démarches",
+    "chapeau": "Prix plafonné par le bail, acheteur agréé par l'OFS, délais à prévoir : comment se passe la revente d'un logement en bail réel solidaire.",
+    "date": "2026-12-08",
+    "requete": "revente BRS",
+    "image": "actu-revente-brs.jpg",
+    "alt": "Une main tend un trousseau de clés avec un porte-clés en forme de maison, devant une porte ouverte",
+    "credit": "Jakub Żerdzicki / Unsplash"
+  },
+  {
     "slug": "inconvenients-bail-reel-solidaire",
     "titre": "Inconvénients du bail réel solidaire : ce qu'il faut savoir",
     "chapeau": "Plafonds de ressources, redevance, revente encadrée, résidence principale : ce que le BRS demande en échange d'un prix 30 à 50 % plus bas.",
