@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=3d2f6312">
+<link rel="stylesheet" href="/assets/css/site.css?v=2728ce27">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
-<script src="/assets/js/app.js?v=3ab9d973" defer></script>
+<script src="/assets/js/app.js?v=6cc7ae30" defer></script>
 <link rel="edition" href="/assets/js/edition.js?v=29af5810">
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Programmes","item":"https://www.homelia-accession.fr/programmes.html"},{"@type":"ListItem","position":3,"name":"Via Edena","item":"https://www.homelia-accession.fr/programmes/gleize.html"}]}</script>
 </head>
@@ -65,6 +65,7 @@
 <section class="chevauche"><div class="wrap" style="margin-top:-34px;position:relative;z-index:5">
   <img class="anim" src="/assets/img/gleize-1.jpg?v=d48ddc79" alt="Via Edena à Gleizé" width="1500" height="950"
        style="border-radius:20px;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 24px 50px rgba(8,20,26,.22)">
+  <p class="legende-visuel" data-e="t54">Perspective du promoteur, document non contractuel</p>
 </div></section>
 
 <section><div class="wrap">
@@ -91,13 +92,9 @@
   <p class="eyebrow reveal" data-e="t22">Ce qui est inclus</p>
   <h2 class="reveal titre" data-e="t23">Prestations</h2>
   <div class="grid4 reveal"><div>
-        <div class="tile"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-7l6-4 6 4v7"/><path d="M10 20v-4h4v4"/></svg></div>
         <h3 data-e="t24">Jardin privatif et pergola</h3><p data-e="t25">Chaque maison s'ouvre sur un jardin privatif prolongé d'une terrasse ombragée par une pergola.</p></div><div>
-        <div class="tile"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
         <h3 data-e="t26">Garage et stationnement</h3><p data-e="t27">Un garage et une place de stationnement sont compris dans le prix affiché.</p></div><div>
-        <div class="tile"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M8 13h8M8 16h8"/></svg></div>
         <h3 data-e="t28">Maisons en duplex</h3><p data-e="t29">Des T4 et T5 sur deux niveaux, aux surfaces généreuses et aux agencements modulables.</p></div><div>
-        <div class="tile"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg></div>
         <h3 data-e="t30">Quartier pavillonnaire neuf</h3><p data-e="t31">Un secteur paisible bordé de paysages préservés, aux portes de Villefranche-sur-Saône.</p></div></div>
   <p class="note" style="max-width:none;margin:34px 0 0;text-align:center" data-e="t32">Liste indicative&nbsp;: la notice descriptive officielle remise lors de la réservation fait seule foi.</p>
 </div></section>
@@ -138,10 +135,10 @@
       <p class="hint">Le prix d'achat ne fait pas tout&nbsp;: en BRS, il faut ajouter la redevance versée à l'Organisme de Foncier Solidaire. Voici le coût mensuel complet.</p>
       <div class="form-grid">
         <div class="fw"><label for="m-prix">Prix du logement</label>
-          <input id="m-prix" type="number" min="50000" max="600000" step="1000" inputmode="numeric"></div>
+          <input id="m-prix" type="text" autocomplete="off" min="50000" max="600000" step="1000" inputmode="numeric"></div>
         <div class="fw"><label for="m-apport">Apport personnel</label>
-          <input id="m-apport" type="number" min="0" max="400000" step="1000" value="10000" inputmode="numeric"></div>
-        <div class="fw"><label for="m-duree">Durée du crédit&nbsp;: <b id="m-duree-val">25 ans</b></label>
+          <input id="m-apport" type="text" autocomplete="off" min="0" max="400000" step="1000" value="10000" inputmode="numeric"></div>
+        <div class="fw"><label for="m-duree">Durée du crédit&nbsp;: <b id="m-duree-val">25&nbsp;ans</b></label>
           <input id="m-duree" type="range" min="10" max="25" step="1" value="25"></div>
         <div class="fw"><label for="m-taux">Taux annuel&nbsp;: <b id="m-taux-val">3,40&nbsp;%</b></label>
           <input id="m-taux" type="range" min="1" max="6" step="0.05" value="3.4"></div>
@@ -179,7 +176,7 @@
       </div>
     </div>
     <div class="field">
-      <div class="rfr-head"><label for="rfr" style="margin:0">Revenu fiscal de référence</label><b class="tabnum" id="rfrVal">44&nbsp;000&nbsp;€</b></div>
+      <div class="rfr-head"><label for="rfr" style="margin:0">Revenu fiscal de référence</label><span class="rfr-saisie"><input id="rfr-saisie" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="44&nbsp;000" aria-label="Revenu fiscal de référence, en euros"><span aria-hidden="true">€</span></span></div>
       <input type="range" id="rfr" min="10000" max="125000" step="500" value="44000">
     </div>
     <p class="sim-note" id="sim-note">Plafonds 2026 de la zone B1, celle de Gleizé.</p>
@@ -248,7 +245,7 @@
           <a href="mailto:contact@homelia-accession.fr">contact@homelia-accession.fr</a><br>
           <a href="tel:0465848711">04 65 84 87 11</a></p>
       </div>
-      <div><h4>Programmes</h4><ul><li><a href="/programmes/communay.html">Le 16 Télégraphe <span style="opacity:.6">· Communay</span></a></li><li><a href="/programmes/coublevie.html">Les Terrasses des 3 Parcs <span style="opacity:.6">· Coublevie</span></a></li><li><a href="/programmes/bourg-saint-christophe.html">Le Domaine des Chênes 2 <span style="opacity:.6">· Bourg-Saint-Christophe</span></a></li><li><a href="/programmes/frans.html">Green Parc <span style="opacity:.6">· Frans</span></a></li><li><a href="/programmes/savigneux.html">L'Orée des champs <span style="opacity:.6">· Savigneux</span></a></li><li><a href="/programmes.html"><strong>Tous les programmes</strong></a></li></ul></div>
+      <div><h4>Programmes</h4><ul><li><a href="/programmes/communay.html">Le 16 Télégraphe&nbsp;<span style="opacity:.6">· Communay</span></a></li><li><a href="/programmes/coublevie.html">Les Terrasses des 3 Parcs&nbsp;<span style="opacity:.6">· Coublevie</span></a></li><li><a href="/programmes/bourg-saint-christophe.html">Le Domaine des Chênes&nbsp;2&nbsp;<span style="opacity:.6">· Bourg-Saint-Christophe</span></a></li><li><a href="/programmes/frans.html">Green Parc&nbsp;<span style="opacity:.6">· Frans</span></a></li><li><a href="/programmes/savigneux.html">L'Orée des champs&nbsp;<span style="opacity:.6">· Savigneux</span></a></li><li><a href="/programmes.html"><strong>Tous les programmes</strong></a></li></ul></div>
       <div><h4>Comprendre</h4><ul>
         <li><a href="/guide-du-brs.html">Guide du BRS</a></li>
         <li><a href="/eligibilite.html">Suis-je éligible&nbsp;?</a></li>
@@ -274,14 +271,13 @@
 
 <aside class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Gestion des cookies">
   <h3>Cookies</h3>
-  <p>Ce site n'utilise que des cookies strictement nécessaires à son fonctionnement. Aucun cookie publicitaire n'est déposé sans votre accord.</p>
+  <p>Ce site n'utilise que des cookies strictement nécessaires à son fonctionnement. Aucun cookie publicitaire n'est déposé sans votre accord. <a href="/cookies.html">En savoir plus</a></p>
   <div class="acts">
     <button class="btn btn-sm" data-choice="all" type="button">Tout accepter</button>
-    <button class="btn btn-sm btn-ghost" data-choice="essential" type="button">Cookies essentiels uniquement</button>
-    <a class="btn btn-sm btn-ghost" href="/cookies.html">En savoir plus</a>
+    <button class="btn btn-sm btn-ghost" data-choice="essential" type="button"><span class="txt-long">Cookies essentiels uniquement</span><span class="txt-court">Essentiels uniquement</span></button>
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=0c67051b" defer></script>
+<script src="/assets/js/site.js?v=101796b3" defer></script>
 </body>
 </html>

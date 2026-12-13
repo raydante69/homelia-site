@@ -198,6 +198,8 @@
     $$(".tiroir-ouvrir", drawer).forEach(function (b) {
       var sous = document.getElementById(b.getAttribute("aria-controls"));
       if (!sous) return;
+      /* les pages territoire appartiennent aussi à « Programmes » */
+      if (/^\/territoires\//.test(location.pathname)) b.classList.add("on");
       b.addEventListener("click", function () {
         var oui = b.getAttribute("aria-expanded") !== "true";
         b.setAttribute("aria-expanded", String(oui));
@@ -371,7 +373,9 @@
     var foyer = 3;
     var seg = $("#seg"), rfr = $("#rfr"), verdict = $("#verdict"), big = $("#vBig"),
         choix = $("#sim-prog"), note = $("#sim-note"), jauge = $(".gauge", sim),
-        cta = $("#vCta"), choisi = false, dernier = null;
+        cta = $("#vCta"), choisi = false, dernier = null,
+        saisie = $("#rfr-saisie"), aff = $("#rfrVal"), tape = null;
+    var chiffres = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0"); };
     var euro = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0") + "\u00A0€"; };
     /* la zone vient de la fiche programme (data-zone) ou du programme choisi */
     function cible() {
@@ -393,8 +397,9 @@
       try { window.sessionStorage.setItem("homelia-simulation", JSON.stringify(dernier)); } catch (err) { /* stockage indisponible */ }
     });
     function render(pulse) {
-      var c = cible(), v = Number(rfr.value), grille = plafonds[c.zone];
-      $("#rfrVal").textContent = euro(v);
+      var c = cible(), v = tape != null ? tape : Number(rfr.value), grille = plafonds[c.zone];
+      if (aff) aff.textContent = euro(v);
+      if (saisie && document.activeElement !== saisie) saisie.value = chiffres(v);
       var label = foyer === 6 ? "6 personnes et plus" : foyer + (foyer > 1 ? " personnes" : " personne");
       if (note) note.textContent = c.zone === "IDF"
         ? c.commune + " est en Île-de-France\u00A0: les plafonds franciliens diffèrent de ceux affichés ici, nous vous les communiquons."
@@ -428,7 +433,35 @@
       $$("button", seg).forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
       foyer = Number(b.dataset.p); render(true);
     });
-    rfr.addEventListener("input", function () { render(false); });
+    rfr.addEventListener("input", function () { tape = null; render(false); });
+    /* le montant peut aussi se taper : le curseur suit, et le calcul prend la
+       somme exacte (bornée au minimum et au maximum du curseur) */
+    if (saisie) {
+      var borne = function (n) { return Math.min(Math.max(n, Number(rfr.min) || 0), Number(rfr.max) || n); };
+      saisie.addEventListener("input", function () {
+        var brut = saisie.value, pos = saisie.selectionStart || 0,
+            avantCurseur = brut.slice(0, pos).replace(/\D/g, "").length,
+            n = Number(brut.replace(/\D/g, "").slice(0, 6));
+        /* jamais plus que le maximum du curseur dans le champ */
+        if (n > (Number(rfr.max) || n)) n = Number(rfr.max);
+        /* les espaces des milliers se posent pendant la frappe, le curseur reste à sa place */
+        saisie.value = brut.replace(/\D/g, "") ? chiffres(n) : "";
+        var i = 0, vus = 0;
+        while (i < saisie.value.length && vus < avantCurseur) { if (/\d/.test(saisie.value[i])) vus++; i++; }
+        try { saisie.setSelectionRange(i, i); } catch (err) { /* champ non sélectionnable */ }
+        /* sous le minimum (début de frappe) : on attend la suite, le calcul se fait à la sortie du champ */
+        if (!saisie.value || n < (Number(rfr.min) || 0)) return;
+        tape = borne(n); rfr.value = tape; render(false);
+      });
+      var valider = function () {
+        var n = Number(saisie.value.replace(/\D/g, ""));
+        tape = saisie.value.replace(/\D/g, "") ? borne(n) : (tape != null ? tape : Number(rfr.value));
+        rfr.value = tape; saisie.value = chiffres(tape); render(false);
+      };
+      saisie.addEventListener("change", valider);
+      saisie.addEventListener("blur", valider);
+      saisie.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); valider(); saisie.blur(); } });
+    }
     if (choix) choix.addEventListener("change", function () { choisi = true; render(true); });
     render(false);
   }
@@ -705,20 +738,29 @@
       prix: $("#m-prix"), apport: $("#m-apport"), duree: $("#m-duree"),
       taux: $("#m-taux"), surface: $("#m-surface"), redevance: $("#m-redevance")
     };
+    /* prix et apport : champs texte, montant affiché avec ses espaces (« 199 000 ») */
+    var milliers = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0"); };
+    var montant = function (champ) {
+      var v = String(champ.value).trim();
+      if (/^\d+(\.\d{1,2})?$/.test(v)) return Number(v);
+      /* « 1 000,50 » : les centimes sont ignorés ; « 199.000 » : le point sépare les milliers */
+      return Number(v.replace(/\.(?=\d{3}(\D|$))/g, "").split(/[,.]/)[0].replace(/\D/g, "")) || 0;
+    };
+    var formater = function (champ) { if (champ.type === "text" && String(champ.value).replace(/\D/g, "")) champ.value = milliers(montant(champ)); };
     champs.prix.value = mens.dataset.prix || 199000;
     champs.surface.value = mens.dataset.surface || 60;
     champs.redevance.value = mens.dataset.redevance || "";
     champs.redevance.placeholder = mens.dataset.redevance ? "" : "à confirmer";
 
     function calculer() {
-      var prix = Number(champs.prix.value) || 0,
-          apport = Math.min(Number(champs.apport.value) || 0, prix),
+      var prix = montant(champs.prix),
+          apport = Math.min(montant(champs.apport), prix),
           annees = Number(champs.duree.value),
           taux = Number(champs.taux.value),
           surface = Number(champs.surface.value) || 0,
           parM2 = Number(champs.redevance.value) || 0;
 
-      $("#m-duree-val").textContent = annees + " ans";
+      $("#m-duree-val").textContent = annees + "\u00A0ans";
       $("#m-taux-val").textContent = taux.toFixed(2).replace(".", ",") + "\u00A0%";
 
       var emprunt = Math.max(prix - apport, 0),
@@ -736,11 +778,15 @@
     Object.keys(champs).forEach(function (k) {
       champs[k].addEventListener("input", calculer);
     });
+    [champs.prix, champs.apport].forEach(function (champ) {
+      formater(champ);
+      champ.addEventListener("blur", function () { formater(champ); });
+    });
     calculer();
 
     /* Les fiches générées depuis la base renseignent le simulateur après coup. */
     window.homeliaMensualite = function (prix, surface, redevance) {
-      if (prix) champs.prix.value = prix;
+      if (prix) { champs.prix.value = prix; formater(champs.prix); }
       if (surface) champs.surface.value = surface;
       champs.redevance.value = redevance || "";
       champs.redevance.placeholder = redevance ? "" : "à confirmer";
@@ -928,6 +974,7 @@
       } catch (err) { /* navigateur ancien : le bouton suit l'événement change */ }
     });
   }
+  var telephone = window.matchMedia("(max-width: 640px)");
   $$("main select:not([multiple]):not([data-natif])").forEach(function (sel, n) {
     var boite = document.createElement("div"),
         bouton = document.createElement("button"),
@@ -973,7 +1020,8 @@
 
     function majChoix() {
       var o = sel.options[sel.selectedIndex];
-      texte.textContent = o ? o.textContent : "";
+      /* data-court : forme courte affichée dans le bouton sur téléphone */
+      texte.textContent = o ? (o.dataset.court && telephone.matches ? o.dataset.court : o.textContent) : "";
       options.forEach(function (li, i) { li.setAttribute("aria-selected", String(i === sel.selectedIndex)); });
     }
     function fermer(rendreFocus) {
@@ -1034,9 +1082,54 @@
     suivreValeur(sel, majChoix);
     if (sel.form) sel.form.addEventListener("reset", function () { setTimeout(majChoix, 0); });
     majChoix();
+    if (telephone.addEventListener && [].some.call(sel.options, function (o) { return o.dataset.court; }))
+      telephone.addEventListener("change", majChoix);
   });
   document.addEventListener("click", function (e) {
     if (!e.target.closest(".choix")) fermerListes(null);
   });
+
+  /* ---- tableaux des pages Cookies et Confidentialité : sur téléphone, chaque
+     ligne devient une petite fiche ; l'intitulé de la colonne est recopié
+     devant chaque valeur (data-label, lu par site.css) ---- */
+  $$(".prose .table-wrap table:not(.plafonds)").forEach(function (t) {
+    var titres = $$("thead th", t).map(function (th) { return th.textContent.trim(); });
+    $$("tbody tr", t).forEach(function (tr) {
+      $$("td", tr).forEach(function (td, i) { if (titres[i] && !td.hasAttribute("data-label")) td.setAttribute("data-label", titres[i]); });
+    });
+  });
+
+  /* ---- « Survolez » n'a pas de sens au doigt : sur un écran tactile, la
+     consigne de la carte devient « Touchez ». Le changement ne se fait qu'à
+     l'affichage (les pages et la base gardent « Survolez ») et il est défait
+     pour un compte responsable, avant que le mode « Modifier cette page » ne
+     relève les textes. ---- */
+  if (window.matchMedia("(hover: none)").matches) {
+    var consignes = $$(".carte-credit, .bandeau-carte .sec-intro"), changes = [];
+    var editeur = function () { return document.querySelector("script[data-edition]") || document.documentElement.classList.contains("ed-on"); };
+    var toucher = function () {
+      if (editeur()) {
+        changes.forEach(function (c) { if (c.n.nodeValue === c.apres) c.n.nodeValue = c.avant; });
+        changes = []; return;
+      }
+      consignes.forEach(function (el) {
+        if (el.isContentEditable) return;
+        var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+        while ((n = w.nextNode())) {
+          if (!/Survolez|survolez/.test(n.nodeValue)) continue;
+          var avant = n.nodeValue, apres = avant.replace(/Survolez/g, "Touchez").replace(/survolez/g, "touchez");
+          n.nodeValue = apres; changes.push({ n: n, avant: avant, apres: apres });
+        }
+      });
+    };
+    if (consignes.length) {
+      toucher();
+      /* app.js peut reposer un texte venu de la base : on repasse après lui */
+      var veille = new MutationObserver(toucher);
+      consignes.forEach(function (el) { veille.observe(el, { childList: true, characterData: true, subtree: true }); });
+      new MutationObserver(toucher).observe(document.head, { childList: true });
+      new MutationObserver(toucher).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+  }
 
 })();

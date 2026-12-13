@@ -77,6 +77,20 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   bouton secondaire (`.btn-ghost`, ex. « Voir la carte et les programmes »)
   a un fond transparent et un contour bleu nuit (05/12/2026 : le fond blanc
   était trop lourd sur le beige).
+- **Style moins « fait par une IA »** (13/12/2026, `outils/style-2026-12.mjs`) :
+  coins 16 px pour les blocs, 12 px pour les cartes, 10 px pour les champs,
+  8 px pour les photos pleine largeur ; un seul niveau d'encart (pas de carte
+  blanche dans un bloc coloré : les sections `.why` sont une bande ciel
+  pleine largeur) ; ombres très légères ; au survol, seule la couleur change
+  (pas de montée, sauf 2 px pour les cartes d'annonce et d'article) ; plus de
+  pictogrammes dans les grilles `.tile` (colonnes de texte séparées par des
+  filets) ; plus de verre dépoli ni de pastilles en pilule (coins 6 px) ;
+  tuiles de chiffres d'une seule couleur ; étapes d'Accompagnement en frise
+  verticale ; colonne de droite de Contact en texte simple ; légende
+  « Perspective du promoteur, document non contractuel » sous l'image des
+  fiches. Bandeau cookies bleu nuit.
+- Simulateur d'éligibilité : un champ où taper son revenu, relié au curseur
+  (`outils/mobile-2026-12.mjs` pour les retouches téléphone du 13/12/2026).
 - Une information absente d'une annonce (redevance, surface…) s'affiche
   « à confirmer », court, pour tenir dans la case sur téléphone.
 - **Questions fréquentes** : chaque question dans un encart blanc, toutes

@@ -120,6 +120,56 @@ Idempotent. À relancer, suivi de `versionner`, après l'ajout d'une page
 
     node outils/retouches-2026-12.mjs
 
+## style-2026-12.mjs
+
+Passe « moins gabarit » du 13/12 (le site faisait « généré par une IA ») :
+l'essentiel est dans `assets/css/site.css` (coins plus sobres, un seul niveau
+d'encart, bandes ciel pleine largeur, filets au lieu de cartes, frise des
+étapes, pas de grandes ombres ni de verre dépoli, survol limité à la
+couleur). Le script fait la part qui touche aux pages :
+
+- retire les petits pictogrammes en carré beige (`.tile`) des grilles de 4
+  (accueil, guide, accompagnement, promoteurs, prestations des fiches, et
+  le modèle d'annonce d'`annonce.html`). Le titre et le texte, avec leur
+  repère `data-e`, restent ;
+- ajoute sous l'image principale de chaque fiche programme la légende
+  « Perspective du promoteur, document non contractuel ».
+
+Idempotent. À relancer après l'ajout d'une fiche programme, puis
+`textes-modifiables` (la légende reçoit ainsi son repère `data-e` et se
+modifie depuis l'admin) et `versionner` :
+
+    node outils/style-2026-12.mjs
+    node outils/textes-modifiables.mjs
+    node outils/versionner.mjs
+
+## mobile-2026-12.mjs
+
+Passe téléphone du 13/12 (relevé M1 à M18) : l'essentiel est dans
+`assets/css/site.css` (bloc « Passe téléphone du 13/12/2026 ») et
+`assets/js/site.js`. Le script fait la part qui touche aux pages, sans
+jamais toucher un texte à repère `data-e` :
+
+- bandeau cookies : « En savoir plus » devient un lien dans la phrase (plus de
+  3e bouton) ; « Cookies essentiels uniquement » a une forme courte,
+  « Essentiels uniquement », affichée sur téléphone (`.txt-long` /
+  `.txt-court`). Les deux choix restent les mêmes ;
+- simulateur d'éligibilité : le montant devient un champ `#rfr-saisie` où
+  l'on tape la somme, relié au curseur `#rfr` dans les deux sens (site.js) ;
+- simulateur de mensualité : prix et apport en champ texte chiffré (montants
+  affichés avec leurs espaces), « 25&nbsp;ans » insécable ;
+- pied de page : le « · » devant la commune et le numéro d'un programme
+  (« Chênes 2 ») restent collés au nom ;
+- accueil : dans la barre d'annonce du héros, le département passe dans un
+  `span.loc-dep` (masqué sur téléphone, comme sur les cartes), même forme
+  que celle fabriquée par `app.js` ;
+- filtres de la page Programmes : formes courtes « Budget » et « Tous »
+  (`data-court` sur l'option, lu par les listes `.choix`) sur téléphone.
+
+Idempotent. À relancer après l'ajout d'une page, puis `versionner` :
+
+    node outils/mobile-2026-12.mjs
+
 ## articles.mjs, photo-article.mjs et le dossier articles/
 
 Les pages d'actualité ne s'écrivent plus à la main. Leur source est dans

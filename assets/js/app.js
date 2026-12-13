@@ -82,7 +82,7 @@ window.Homelia = (function () {
       + '<span class="hero-tag">' + echappe(a.statut) + " · " + echappe(a.typologies || "") + "</span>"
       + '<div class="hero-ann"><div><h2>' + echappe(a.nom) + "</h2>"
       + '<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a7 7 0 1114 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>'
-      + echappe(a.ville) + " · " + echappe(a.departement_nom || "") + " (" + echappe(a.departement) + ")</div>"
+      + echappe(a.ville) + '<span class="loc-dep"> · ' + echappe(a.departement_nom || "") + "\u00A0(" + echappe(a.departement) + ")</span></div>"
       + '<p class="meta">' + echappe(specs) + "</p></div>"
       + '<div class="tarif"><b class="tabnum">' + echappe(a.prix || "Nous consulter") + "</b><span>"
       + echappe(a.prix_libelle || "") + "</span></div>"
