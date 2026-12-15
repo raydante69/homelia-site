@@ -11,7 +11,7 @@ sujets sont ceux que cherchent les personnes proches d'une décision d'achat.
 |---|---|---|---|---|
 | 1 | Les inconvénients du BRS, à connaître avant d'acheter | bail réel solidaire inconvénients | guide-du-brs, accompagnement, contact | publié le 05/12/2026 |
 | 2 | Revendre un logement en BRS : prix, délais, démarches | revente BRS | guide-du-brs, accompagnement | publié le 08/12/2026 |
-| 3 | BRS et PTZ : comment cumuler les deux | BRS PTZ | eligibilite, programmes | à faire |
+| 3 | BRS et PTZ : comment cumuler les deux | BRS PTZ | eligibilite, programmes | publié le 15/12/2026 |
 | 4 | Refonte — Qu'est-ce que le Bail Réel Solidaire ? (slug `qu-est-ce-que-le-bail-reel-solidaire`, article de fond de 1 200 mots) | bail réel solidaire | guide-du-brs, eligibilite, programmes | à faire |
 | 5 | La redevance en BRS : à quoi elle sert, combien, comment elle évolue | redevance BRS | guide-du-brs, programmes/communay | à faire |
 | 6 | Plafonds de ressources BRS 2027 : qui peut acheter ? (condition : les plafonds 2027 sont publiés ; sinon passer) | plafond BRS 2027 | eligibilite | à faire |
