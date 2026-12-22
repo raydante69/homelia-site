@@ -43,15 +43,14 @@
   },
   {
     "slug": "qu-est-ce-que-le-bail-reel-solidaire",
-    "titre": "Qu'est-ce que le Bail Réel Solidaire (BRS) ?",
-    "chapeau": "Un dispositif d'accession immobilière qui dissocie la propriété du terrain de celle du logement, et rend l'achat accessible aux ménages à revenus modestes.",
+    "titre": "Bail réel solidaire (BRS) : définition, prix, conditions d'accès",
+    "chapeau": "Avec le bail réel solidaire, vous achetez le logement sans le terrain, 30 à 50 % sous le prix du marché. Conditions, coût réel et revente, expliqués simplement.",
     "date": "2025-06-09",
-    "maj": "2025-06-12",
-    "image": "actu-brs.jpg",
-    "alt": "Qu'est-ce que le Bail Réel Solidaire (BRS) ?",
-    "largeur": 1200,
-    "hauteur": 760,
-    "ancien": true
+    "maj": "2026-12-22",
+    "image": "actu-bail-reel-solidaire.jpg",
+    "alt": "Immeubles de logements récents autour d'un jardin planté de jeunes arbres",
+    "requete": "bail réel solidaire",
+    "credit": "Corentin Jaunault / Unsplash"
   },
   {
     "slug": "devenir-proprietaire-petit-budget",

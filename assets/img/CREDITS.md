@@ -9,6 +9,7 @@ par une IA. Chaque photo ajoutée est notée ici, avec sa source et sa licence.
 | `actu-inconvenients-brs.jpg` | https://unsplash.com/photos/man-writing-on-paper-OQMZwNd3ThU (recadrée) | Scott Graham | Licence Unsplash (usage commercial permis, sans attribution obligatoire) |
 | `actu-revente-brs.jpg` | https://unsplash.com/photos/holding-house-keys-in-front-of-the-entrance-bqUZEAeWuok (recadrée) | Jakub Żerdzicki | Licence Unsplash (usage commercial permis, sans attribution obligatoire) |
 | `actu-brs-ptz.jpg` | https://unsplash.com/photos/model-house-with-calculator-and-pen-on-desk-jkO_wMw4168 (recadrée) | Sasun Bughdaryan | Licence Unsplash (usage commercial permis, sans attribution obligatoire) |
+| `actu-bail-reel-solidaire.jpg` | https://unsplash.com/photos/8Li3kSPoeo4 (recadrée) | Corentin Jaunault | Licence Unsplash (usage commercial permis, sans attribution obligatoire) |
 
 ## À vérifier par Homelia
 
