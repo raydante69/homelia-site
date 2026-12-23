@@ -28,16 +28,16 @@ const PAGES = execFileSync("git", ["ls-files", "--cached", "--others", "--exclud
 /* ---- titre d'onglet et description pour Google ---- */
 const PROGRAMMES = {
   "bassens": ["Camberia", "à Bassens (73)", "Camberia : appartements neufs T2 et T3 en Bail Réel Solidaire à Bassens (73), à la porte de Chambéry. T2 à partir de 153 000 €."],
-  "bourg-saint-christophe": ["Le Domaine des Chênes 2", "à Bourg-Saint-Christophe (01)", "Le Domaine des Chênes 2 : maisons neuves T4 en duplex de près de 90 m², en Bail Réel Solidaire à Bourg-Saint-Christophe (01). À partir de 235 500 €."],
-  "communay": ["Le 16 Télégraphe", "à Communay (69)", "Le 16 Télégraphe : 12 maisons de ville neuves T3 et T4 avec jardin, en Bail Réel Solidaire à Communay (69), au sud de Lyon. À partir de 199 000 €."],
-  "coublevie": ["Les Terrasses des 3 Parcs", "à Coublevie (38)", "Les Terrasses des 3 Parcs : appartements neufs du T2 au T5 en Bail Réel Solidaire à Coublevie (38), près de Voiron. T2 à partir de 129 000 €."],
+  "bourg-saint-christophe": ["Le Domaine des Chênes 2", "à Bourg-Saint-Christophe (01)", "Le Domaine des Chênes 2 : maisons neuves T4 de près de 90 m², en Bail Réel Solidaire à Bourg-Saint-Christophe (01). À partir de 235 500 €."],
+  "communay": ["Le 16 Télégraphe", "à Communay (69)", "Le 16 Télégraphe : 12 maisons de ville neuves en duplex, T3 et T4, avec jardin, en Bail Réel Solidaire à Communay (69), au sud de Lyon. À partir de 199 000 €."],
+  "coublevie": ["Les Terrasses des 3 Parcs", "à Coublevie (38)", "Les Terrasses des 3 Parcs : appartements neufs du T2 au T3 en Bail Réel Solidaire à Coublevie (38), près de Voiron. T2 à partir de 129 000 €."],
   "drancy": ["L'Essentiel", "à Drancy (93)", "L'Essentiel : appartements neufs T2 et T3 en Bail Réel Solidaire à Drancy (93), dans le quartier Paris Campagne. T2 à partir de 169 000 €."],
   "frans": ["Green Parc", "à Frans (01)", "Green Parc : 14 pavillons neufs T4 en duplex avec jardin, en Bail Réel Solidaire à Frans (01), entre Villefranche-sur-Saône et Lyon. À partir de 219 000 €."],
   "gleize": ["Via Edena", "à Gleizé (69)", "Via Edena : maisons neuves T4 et T5 en Bail Réel Solidaire à Gleizé (69), à 8 minutes de Villefranche-sur-Saône. T4 en duplex à partir de 277 000 €."],
   "la-chapelle-de-guinchay": ["Le Bois de la Croix", "à La Chapelle-de-Guinchay (71)", "Le Bois de la Croix : maisons jumelées T4 en duplex, en Bail Réel Solidaire à La Chapelle-de-Guinchay (71), entre Mâcon et Belleville. À partir de 185 000 €."],
   "les-cheres": ["Côme", "aux Chères (69)", "Côme : 18 appartements neufs du T2 au T4 en Bail Réel Solidaire aux Chères (69), à 20 minutes de l'entrée de Lyon. T2 à partir de 159 400 €."],
   "saint-julien": ["Le Clos Chopin", "à Saint-Julien (69)", "Le Clos Chopin : 8 maisons neuves T4 en duplex en Bail Réel Solidaire à Saint-Julien (69), avec vue sur les monts du Beaujolais. À partir de 257 500 €."],
-  "savigneux": ["L'Orée des champs", "à Savigneux (01)", "L'Orée des champs : maisons neuves T4 avec terrasse et jardin, en Bail Réel Solidaire à Savigneux (01). À partir de 225 000 €."],
+  "savigneux": ["L'Orée des champs", "à Savigneux (01)", "L'Orée des champs : maisons neuves T4 en duplex avec terrasse et jardin, en Bail Réel Solidaire à Savigneux (01). À partir de 225 000 €."],
   "thorigne-fouillard": ["Serenia", "à Thorigné-Fouillard (35)", "Serenia : appartements neufs T2 et T3 en Bail Réel Solidaire à Thorigné-Fouillard (35), dans la première couronne de Rennes. T2 à partir de 159 900 €."],
 };
 const FIN_TERR = " Prix, disponibilités et conditions d'éligibilité.";
@@ -60,7 +60,7 @@ const TETES = {
   "contact.html": ["Contact : être rappelé pour un projet en BRS | Homelia",
     "Contactez Homelia : rappel gratuit, étude d'éligibilité au BRS, grille de prix, visite. Réponse sous 24 h au 04 65 84 87 11 ou par e-mail."],
   "eligibilite.html": ["Suis-je éligible au BRS ? Simulateur et plafonds 2026 | Homelia",
-    "Testez votre éligibilité au Bail Réel Solidaire en 2 minutes : plafonds de ressources 2026 par zone (A, B1, B2, C) et par taille de foyer, calcul de mensualité."],
+    "Testez votre éligibilité au Bail Réel Solidaire en 2 minutes : plafonds de ressources 2026 par zone (A, B1, B2, C) et par taille de foyer."],
   "guide-du-brs.html": ["Bail Réel Solidaire (BRS) : le guide complet | Homelia", null],
   "nous-connaitre.html": ["Nous connaître | Homelia, spécialiste du Bail Réel Solidaire",
     "Homelia est une société basée à Lyon, fondée par 3 associés et entièrement dédiée au Bail Réel Solidaire : 12 programmes dans 7 départements."],

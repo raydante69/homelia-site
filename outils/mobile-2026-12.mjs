@@ -56,7 +56,7 @@ for (const page of PAGES) {
   s = remplacer(s, /<b id="m-duree-val">25 ans<\/b>/g, '<b id="m-duree-val">25&nbsp;ans</b>', "mensualité : 25 ans insécable");
 
   /* pied de page : « Nom · Commune » */
-  s = remplacer(s, / <span style="opacity:\.6">· /g, '&nbsp;<span style="opacity:.6">· ', "pied de page : point collé");
+  s = remplacer(s, /([^>]) <span style="opacity:\.6">· /g, '$1&nbsp;<span style="opacity:.6">· ', "pied de page : point collé");
   /* « Chênes 2 » : le numéro ne part pas seul à la ligne */
   s = remplacer(s, / (\d+)&nbsp;<span style="opacity:\.6">· /g, '&nbsp;$1&nbsp;<span style="opacity:.6">· ', "pied de page : numéro collé");
 

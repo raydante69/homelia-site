@@ -30,7 +30,7 @@ PROGRAMMES = [
     ("frans", "Green Parc", "Frans", "01", "B2"),
     ("savigneux", "L'Orée des champs", "Savigneux", "01", "C"),
     ("coublevie", "Les Terrasses des 3 Parcs", "Coublevie", "38", "B1"),
-    ("bassens", "Camberia", "Bassens", "73", "A"),
+    ("bassens", "Camberia", "Bassens", "73", "C"),  # zone A officielle ; plafonds abaissés (grille B2 et C) à la demande de Homelia, 23/12/2026
     ("la-chapelle-de-guinchay", "Le Bois de la Croix", "La Chapelle-de-Guinchay", "71", "C"),
     ("drancy", "L'Essentiel", "Drancy", "93", "IDF"),
     ("thorigne-fouillard", "Serenia", "Thorigné-Fouillard", "35", "B1"),

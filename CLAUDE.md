@@ -45,8 +45,9 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   photo ajoutée est notée dans `assets/img/CREDITS.md` (source, auteur,
   licence).
 - Fond beige `--fond` (#F2EDE4), bleu nuit `--deep`, sable `--sand`, ciel `--ciel`.
-- **En-tête** : bandeau bleu nuit pleine largeur, logo blanc à 41 px de haut
-  (il a refusé un logo plus grand), liens en graisse normale centrés,
+- **En-tête** : bandeau bleu nuit pleine largeur, logo blanc à 52 px de haut
+  (46 px une fois la page défilée, 44 px en menu burger, 38 px sur téléphone ;
+  agrandi le 23/12/2026 à la demande de Homelia, 41 px était trop discret), liens en graisse normale centrés,
   92 px de haut puis 82 px une fois la page défilée. Menu « burger » sous
   1 060 px. Le bouton « Connexion » est présent dès l'affichage (sinon les
   liens sautent à chaque changement de page).
@@ -131,7 +132,9 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   Homelia (PSLA et BRS, hors Île-de-France), trois grilles : zone A, zone B1,
   zones B2 et C. En zones A et B1 ce sont des plafonds « intermédiaires ».
 - **Zone de chaque programme** : zonage ABC officiel en vigueur depuis le
-  26 juin 2026 (data.gouv.fr). La table est dans `outils/plafonds-2026.py` ;
+  26 juin 2026 (data.gouv.fr). Exception : **Bassens** (zone A) est calculé
+  avec la grille des zones B2 et C, plafonds abaissés propres au programme
+  (demande du 23/12/2026, attribut `data-abaisse`). La table est dans `outils/plafonds-2026.py` ;
   les montants sont aussi dans `assets/js/site.js` : garder les deux identiques.
 - **Durée du bail : 99 ans, renouvelable.**
 - Redevance du 16 Télégraphe (Communay) : 1,15 €/m² habitable par mois.
@@ -140,7 +143,11 @@ Site vitrine de **Homelia**, qui commercialise des logements neufs en
   l'accueil est « 5,5 % de TVA, au lieu de 20 % ».
 - En BRS on ne loue pas son logement : ne pas écrire « vous le louez »
   (décision A2).
-- **Durée du crédit dans les simulateurs : 25 ans au maximum** (décision A4).
+- **Plus de simulateur de mensualité** (« Votre budget ») depuis le 23/12/2026 :
+  trop de paramètres varient d'un prêt à l'autre. Ne pas le remettre.
+- **La commune d'abord** (23/12/2026) : partout où un programme est cité, la
+  commune en premier et en gras, le nom du programme après (forme dans
+  `site.css`, « commune d'abord »).
 - Le mot « Programmes » reste dans le menu (décision B8).
 
 ## Décisions du 05/12/2026 et ce qui attend
@@ -234,6 +241,25 @@ Autres points ouverts, signalés mais non tranchés :
   Textes de la fiche, Photo (avec aperçu), Publication ; boutons Enregistrer
   et Annuler toujours visibles en bas. Ne pas changer les `id` des champs :
   `app.js` s'en sert.
+- **Programmes gérés depuis l'admin** (23/12/2026) : un programme créé dans
+  l'admin (sans `page_statique`) a sa fiche `annonce.html?a=slug` avec les
+  mêmes blocs que les 12 fiches, et `app.js` l'ajoute au menu « Programmes »,
+  aux nombres de la carte de France, à sa page de territoire, aux carrousels
+  et aux listes « Programme visé » et du formulaire de contact. Statut en
+  liste de 6 valeurs (une ancienne valeur reste affichée). Les photos réglées
+  dans l'admin remplacent aussi celles des 12 fiches et de leurs cartes.
+  Zone, bande « Nos programmes », tableau des prix et plan de masse attendent
+  `supabase/correctif-05-programmes.sql` (champs cachés tant qu'il n'est pas
+  passé). Un département sans programme n'a pas de forme sur la carte de
+  France : il faudrait la dessiner à la main.
+- **Plans à télécharger et plafonds** (23/12/2026) : rubrique « Plans des
+  logements » d'une annonce (rangement `plans`) ; bloc « Télécharger un plan »
+  sur la fiche après nom, prénom, e-mail, téléphone (demande rangée dans
+  « Demandes »). Onglet « Plafonds » de l'admin : les 3 grilles (table
+  `plafonds`) et la zone de chaque programme, lues par le simulateur et les
+  tableaux de plafonds (repli sur les montants de `site.js`). Tout attend
+  `supabase/correctif-05-programmes.sql`, qui ferme aussi une faille : un
+  profil créé par un visiteur ne peut plus être « responsable ».
 
 ## Articles et référencement
 

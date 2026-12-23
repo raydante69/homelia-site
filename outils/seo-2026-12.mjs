@@ -35,7 +35,7 @@ const HOMELIA = {
   name: "Homelia", description: "Commercialisation de logements neufs en Bail Réel Solidaire (BRS) et accompagnement des acquéreurs.",
   url: SITE + "/", logo: SITE + "/assets/img/logo-icone.png", image: SITE + "/assets/img/communay-1.jpg",
   telephone: "+33465848711", email: "contact@homelia-accession.fr",
-  address: { "@type": "PostalAddress", streetAddress: "3 rue de Genève", postalCode: "69006", addressLocality: "Lyon", addressCountry: "FR" },
+  address: { "@type": "PostalAddress", streetAddress: "97 rue Delandine", postalCode: "69002", addressLocality: "Lyon", addressCountry: "FR" },
   areaServed: ["Rhône", "Ain", "Isère", "Savoie", "Saône-et-Loire", "Seine-Saint-Denis", "Ille-et-Vilaine"],
 };
 

@@ -105,13 +105,16 @@ main > section:first-child{ padding-top:8px; }
 /* ---------- navigation ---------- */
 .nav{ position:sticky; top:0; z-index:80; background:var(--deep); transition:box-shadow .3s, background .3s; }
 .nav.stuck{ background:var(--deep); box-shadow:0 1px 0 rgba(255,255,255,.1); }
-.nav-in{ display:flex; align-items:center; gap:26px; padding-block:23px; color:#fff; transition:padding .3s var(--ease); }
+.nav-in{ display:flex; align-items:center; gap:26px; padding-block:20px; color:#fff; transition:padding .3s var(--ease); }
 .nav.stuck .nav-in{ padding-block:18px; }
 .logo{ display:flex; align-items:center; flex:0 0 auto; }
 /* même emprise que l'ancien logo : les liens restent centrés au même endroit qu'avant */
 .nav-in > .logo{ min-width:184px; }
-.logo img{ height:41px; width:auto; filter:brightness(0) invert(1); transition:height .3s var(--ease); }
-.nav.stuck .logo img{ height:41px; }
+/* logo agrandi le 23/12/2026 à la demande de Homelia (41 px, trop discret) :
+   52 px, puis 46 px une fois la page défilée ; marges réduites d'autant, la
+   barre garde ses 92 px puis 82 px */
+.logo img{ height:52px; width:auto; filter:brightness(0) invert(1); transition:height .3s var(--ease); }
+.nav.stuck .logo img{ height:46px; }
 .nav-links{ display:flex; gap:24px; margin:0 auto; padding:0; font-size:14.5px; font-weight:400; color:rgba(255,255,255,.84); }
 .nav-links > li{ list-style:none; position:relative; }
 .nav-links > li > a{ position:relative; display:inline-flex; align-items:center; gap:5px; padding-block:6px; transition:color .2s; }
@@ -389,7 +392,6 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
    plus de cartes blanches dedans (un seul niveau d'encart par section). */
 .why{ background:var(--ciel); --filet:rgba(30,58,72,.2); }
 .why > .wrap{ background:none; border-radius:0; padding:0; }
-.why#mensualite{ background:none; }
 
 /* ---------- grille de tuiles ---------- */
 /* des colonnes de texte séparées par un filet fin (13/12/2026 : les cartes
@@ -400,7 +402,7 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 .grid4:has(> :nth-child(3):last-child){ grid-template-columns:repeat(3,minmax(0,1fr)); }
 .grid4:has(> :nth-child(2):last-child){ grid-template-columns:repeat(2,minmax(0,1fr)); }
 .grid4 > div{ min-width:0; padding:4px 26px 6px; border-left:1px solid var(--filet); text-align:left; }
-.grid4 > div:first-child{ padding-left:0; border-left:0; }
+.grid4 > div:first-child,.grid4 > div:nth-child(4n+1){ padding-left:0; border-left:0; }
 .grid4 h3{ font-size:17.5px; margin-bottom:8px; }
 .grid4 p{ margin:0; font-size:14.5px; color:var(--mut); line-height:1.55; }
 .grid4 ul{ color:var(--mut) !important; }
@@ -602,7 +604,7 @@ td.num,th.num{ text-align:right; }
   .grid4 > div:last-child{ padding-bottom:0; }
 }
 /* menu « burger » : dès que l'en-tête ne tient plus sur une ligne */
-@media (max-width:1060px){
+@media (max-width:1100px){
   .nav-links{ display:none; }
   .burger{ display:grid; margin-left:auto; }
   .nav-in > .btn{ display:none; }
@@ -610,6 +612,7 @@ td.num,th.num{ text-align:right; }
   .nav-in{ padding-block:14px; }
   .nav.stuck .nav-in{ padding-block:10px; }
   .nav-in > .logo{ min-width:0; }
+  .logo img,.nav.stuck .logo img{ height:44px; }
 
   /* le menu mobile : panneau fixe sous la barre, qui défile seul */
   .drawer{ display:block; position:fixed; left:0; right:0; bottom:0; top:var(--haut-tiroir,72px); z-index:79;
@@ -666,7 +669,7 @@ td.num,th.num{ text-align:right; }
   .stat span{ font-size:13px; }
   .hero-ann h2{ font-size:17px; }
   .hero-ann .tarif b{ font-size:18px; }
-  .logo img,.nav.stuck .logo img{ height:32px; }
+  .logo img,.nav.stuck .logo img{ height:38px; }
   .foot-grid{ grid-template-columns:1fr; }
 }
 
@@ -745,13 +748,23 @@ td.num,th.num{ text-align:right; }
 .rubrique-aide{ margin:20px 0 12px; font-size:13.5px; color:var(--mut); }
 @media (min-width:721px){ .rubrique .form-grid.trois{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
 .rubrique-photo{ display:grid; grid-template-columns:220px minmax(0,1fr); gap:22px; align-items:start; }
-.rubrique-photo:has(#a-apercu[hidden]){ grid-template-columns:minmax(0,1fr); }
-#a-apercu{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:var(--surf); }
+.rubrique-photo:has(> img[hidden]){ grid-template-columns:minmax(0,1fr); }
+#a-apercu, #a-apercu2, #a-apercu3{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:12px; background:var(--surf); }
+/* admin : réglage des deux carrousels de l'accueil (23/12/2026) */
+.reglage-accueil{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 34px; }
+.reglage-accueil h3{ font-size:16px; margin:0 0 4px; }
+.reglage-accueil .sub{ margin-bottom:10px; }
+.reglage-liste{ margin:0; padding-left:22px; font-size:14.5px; line-height:1.5; }
+.reglage-liste li{ padding:5px 0; border-bottom:1px solid var(--line); }
+.reglage-liste li:last-child{ border-bottom:0; }
+.lien-modifier{ border:0; background:none; padding:0 0 0 6px; font:inherit; font-size:13.5px; color:var(--deep);
+  text-decoration:underline; cursor:pointer; }
+@media (max-width:720px){ .reglage-accueil{ grid-template-columns:minmax(0,1fr); gap:22px; } }
 .editeur-actions{ position:sticky; bottom:0; z-index:5; display:flex; gap:10px; flex-wrap:wrap;
   margin-top:6px; padding:14px 0; background:var(--paper); border-top:1px solid var(--line); }
 @media (max-width:640px){
   .rubrique-photo{ grid-template-columns:minmax(0,1fr); }
-  #a-apercu{ max-width:260px; }
+  #a-apercu, #a-apercu2, #a-apercu3{ max-width:260px; }
 }
 
 /* message déplié */
@@ -793,19 +806,11 @@ td.num,th.num{ text-align:right; }
 .carte-actions{ position:absolute; left:12px; bottom:12px; z-index:2; }
 .carte-actions .btn{ box-shadow:0 6px 18px rgba(15,29,36,.18); }
 .carte iframe{ width:100%; height:100%; border:0; display:block; }
+/* fiche créée depuis l'admin, sans vignette de carte : un fond simple */
+.carte-voile{ display:flex; align-items:center; justify-content:center; height:100%; padding:20px; text-align:center;
+  background:var(--surf); color:var(--ink); font-size:16px; }
+.carte-voile p{ margin:0; }
 
-.ligne-calc{ display:flex; align-items:baseline; justify-content:space-between; gap:14px;
-  padding:11px 0; border-bottom:1px solid rgba(15,29,36,.08); font-size:14.5px; color:#3C4F58; }
-.ligne-calc b{ font-size:19px; color:var(--ink); }
-.ligne-calc.total{ border-bottom:none; border-top:2px solid var(--deep); margin-top:6px; padding-top:14px; }
-/* la ligne précédant le total n'a pas besoin de son filet clair : le trait
-   foncé du total sert déjà de séparation, les deux se doublaient */
-.ligne-calc:has(+ .ligne-calc.total){ border-bottom:none; }
-.ligne-calc.total b{ font-size:28px; letter-spacing:-.03em; }
-.ligne-calc.total span{ font-weight:500; color:var(--ink); }
-#sim-mens .form-grid{ gap:14px 16px; }
-#sim-mens label b{
-  color:var(--ink); font-size:14px; text-transform:none; letter-spacing:0; }
 
 .recherche{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:12px; margin-bottom:18px; }
 .recherche label{ display:block; font-size:12px; letter-spacing:.07em; text-transform:uppercase;
@@ -843,7 +848,7 @@ td.num,th.num{ text-align:right; }
      autres programmes, bandeau de cookies, outils du mode « Modifier » */
   .skip,.drawer,.progress,.site-foot,.cookie,.rail-nav,.dots,.hero-ctrl,.hero-dots,.filters,.recherche,.resultats,
   .tabs,.fav,.pulse,.crumb,.btn,.tile,.hero-cta,.final-cta,.carte-actions,.card-infos,.q .ico,.cards,.sec-head,.rail,.callout,
-  .sim,.sim-band,img.deja-vue,.ed-barre,.ed-outils,.ed-saisie,.ed-avis,
+  .sim,.sim-band,img.deja-vue,section:has(.carte-voile),.ed-barre,.ed-outils,.ed-saisie,.ed-avis,
   section:has(> .wrap > .sim),section:has(> .sim-band),section:has(> .wrap.sim-band),section:has(> .wrap > .cards){ display:none !important; }
 
   /* en-tête : le logo, le téléphone et l'adresse */
@@ -1155,9 +1160,6 @@ main input[type=range]:active::-moz-range-thumb{ transform:scale(1.28); }
 .hero .sub{ max-width:46ch; }
 .accueil .why{ background:none; }
 
-/* le simulateur de mensualité n'est plus un encart dans un encart */
-.why#mensualite > .wrap{ background:none; border-radius:0; padding:0; }
-
 /* titres de section : la même taille partout, y compris à côté d'une image */
 .split > div > h2:first-child,.split > .prose > h2:first-child,
 .split > div > .eyebrow:first-child + h2{ font-size:clamp(30px,3.9vw,48px); margin:0 0 20px; }
@@ -1204,12 +1206,18 @@ table.plafonds tr:last-child td{ color:var(--mut); }
 /* En-tête sur les écrans d'ordinateur étroits : il se resserre au lieu de
    passer sur deux lignes. */
 .nav-links > li > a,.nav-in > .btn,.nav-compte{ white-space:nowrap; }
-@media (max-width:1240px) and (min-width:1061px){
+@media (max-width:1240px) and (min-width:1101px){
   .nav-in{ gap:18px; }
   .nav-in > .logo{ min-width:0; }
   .nav-links{ gap:18px; }
 }
-@media (max-width:1120px) and (min-width:1061px){
+/* menu burger sous 1 100 px (1 060 px avant le grand logo, qui poussait
+   « Être rappelé » hors de l'écran) ; juste au-dessus, le logo reprend la
+   taille du burger (relecture du 23/12/2026) */
+@media (max-width:1200px) and (min-width:1101px){
+  .logo img,.nav.stuck .logo img{ height:44px; }
+}
+@media (max-width:1120px) and (min-width:1101px){
   .nav-in{ gap:14px; }
   .nav-links{ gap:13px; font-size:13.5px; }
   .nav-in > .btn{ padding-inline:15px; font-size:13.5px; }
@@ -1252,7 +1260,6 @@ table.plafonds tr:last-child td{ color:var(--mut); }
 .form .choix-liste li,.form-grid .choix-liste li{ font-size:15px; padding:10px 12px; }
 @media (max-width:740px){
   .form .choix-bouton,.form-grid .choix-bouton{ font-size:16px; }
-  #sim-mens .form-grid .choix-bouton{ padding:10px 11px; }
 }
 
 /* page Programmes : encart sous les annonces, sur une ligne */
@@ -1286,7 +1293,9 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   .hero-ann{ left:10px; right:10px; bottom:10px; flex-wrap:nowrap; align-items:center; gap:10px;
     padding:10px 10px 10px 14px; border-radius:var(--r-champ); }
   .hero-ann > div:first-child{ flex:1 1 auto; min-width:0; }
-  .hero-ann h2{ font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* la commune, mot le plus important, n'est jamais coupée : elle passe à la
+     ligne si besoin (relecture du 23/12/2026) */
+  .hero-ann h2{ font-size:15px; line-height:1.2; white-space:normal; overflow-wrap:anywhere; text-wrap:balance; }
   .hero-ann .loc{ font-size:12px; white-space:nowrap; overflow:hidden; }
   .hero-ann .meta{ display:none; }
   .hero-ann .tarif{ margin-left:auto; align-items:flex-end; text-align:right; flex:0 0 auto; }
@@ -1312,22 +1321,6 @@ table.plafonds tr:last-child td{ color:var(--mut); }
   .verdict small{ font-size:11px; padding-top:12px; }
   .gauge{ margin:14px 0 4px; }
 
-  /* simulateur de mensualité : champs deux par deux, résultat resserré */
-  #sim-mens .form-grid{ grid-template-columns:1fr 1fr; gap:12px 10px; }
-  #sim-mens .form-grid > .fw{ display:flex; flex-direction:column; justify-content:flex-end; }
-  #sim-mens .form-grid > .fw > label{ font-size:12px; line-height:1.3; margin-bottom:5px; }
-  #sim-mens .form-grid input:not([type=range]){ padding:10px 11px; }
-  /* pas de flèches dans les champs chiffrés : elles mangeaient la place du
-     texte gris (« à confirmer » de la redevance coupé) */
-  #sim-mens input[type=number]{ -moz-appearance:textfield; appearance:textfield; }
-  #sim-mens input[type=number]::-webkit-inner-spin-button,
-  #sim-mens input[type=number]::-webkit-outer-spin-button{ -webkit-appearance:none; margin:0; }
-  #sim-mens label b{ font-size:12.5px; }
-  .ligne-calc{ padding-block:8px; font-size:14px; }
-  .ligne-calc b{ font-size:16px; }
-  .ligne-calc.total{ padding-top:10px; }
-  #m-total{ font-size:22px; }
-  #m-resultat .note{ font-size:12px; margin-top:10px !important; }
 
   /* listes de programmes : deux annonces par ligne, carte resserrée */
   .cards{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px; }
@@ -1489,7 +1482,7 @@ main input[type=checkbox]:focus-visible{ outline:2px solid var(--deep2); outline
 }
 
 /* M8 menu burger : une liste simple à filets fins */
-@media (max-width:1060px){
+@media (max-width:1100px){
   .drawer .in{ gap:0; }
   .drawer .in > a:not(.btn),.tiroir-ouvrir{ background:none; border-radius:0; border-bottom:1px solid var(--line); padding:17px 2px; }
   .drawer .in > a:not(.btn),.drawer .tiroir-ouvrir{ position:relative; }
@@ -1637,4 +1630,58 @@ main .rfr-saisie input#rfr-saisie{ width:calc(6.2ch + .7em + 32px); padding-righ
      coupent leur texte sur deux lignes ; ils passent l'un sous l'autre */
   .phead .hero-cta:has([data-imprimer]){ grid-template-columns:minmax(0,1fr); }
   .phead .hero-cta:has([data-imprimer]) > *{ white-space:nowrap; }
+}
+
+/* ---------- commune d'abord (demande de Homelia du 23/12/2026) ----------
+   Partout où un programme est cité, la commune vient en premier et en gras,
+   le nom du programme dessous ou après, en plus léger :
+     carte   <h3>Communay</h3><p class="loc">Le 16 Télégraphe<span class="loc-dep"> · Rhône (69)</span></p>
+     accueil <h2>Communay</h2><div class="loc">Le 16 Télégraphe<span class="loc-dep"> · Rhône (69)</span></div>
+     menu    <a class="mp-prog"><b>Communay</b><span>Le 16 Télégraphe</span></a>
+     liste   « Communay (69) · Le 16 Télégraphe »
+   Pour un autre gabarit : .commune-prog > .commune (gras) + .prog (léger). */
+.menu-prog .mp-prog b{ font-weight:700; }
+.commune-prog .commune{ font-weight:700; color:var(--ink); }
+.commune-prog .prog{ font-weight:400; color:var(--mut); }
+.phead .phead-meta strong{ font-weight:700; font-size:16px; color:#fff; letter-spacing:-.01em; }
+@media print{ .phead .phead-meta strong{ color:inherit !important; font-size:inherit; } }
+
+/* ---------- plans des logements à télécharger (23/12/2026) ----------
+   Bloc ajouté par app.js sur les fiches dont le programme a des plans
+   (rubrique « Plans des logements » de l'admin). Jamais dans la plaquette. */
+.plans-liste{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 18px; }
+.plans-liste li{ display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--paper);
+  border:1px solid var(--line); border-radius:var(--r-carte); padding:14px 16px; }
+.plans-nom{ display:flex; flex-direction:column; min-width:0; }
+.plans-nom b{ font-weight:600; overflow-wrap:anywhere; }
+.plans-nom small{ color:var(--mut); font-size:13px; }
+.plans-liste .btn{ flex:0 0 auto; white-space:nowrap; }
+.plans-liste .btn[aria-pressed="true"]{ background:var(--deep); color:#fff; }
+.plans-form{ margin-top:22px; max-width:760px; background:var(--paper); border:1px solid var(--line); border-radius:var(--r-bloc); padding:24px; }
+.plans-choisi{ margin:0 0 4px; font-size:16px; }
+.plans-actions{ display:flex; flex-wrap:wrap; gap:10px; }
+.form-ok.ko{ background:#FBEDE6; color:var(--warn); }
+@media (max-width:760px){
+  .plans-liste{ grid-template-columns:minmax(0,1fr); }
+  .plans-form{ padding:18px 16px; }
+}
+@media print{ .plans-dl{ display:none !important; } }
+
+/* ---------- admin : plafonds de ressources (23/12/2026) ---------- */
+.plafonds-admin{ width:100%; border-collapse:collapse; font-size:14.5px; }
+.plafonds-admin th,.plafonds-admin td{ padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+.plafonds-admin th.num,.plafonds-admin td.num{ text-align:right; }
+.plafonds-admin input{ width:100%; max-width:130px; text-align:right; font-variant-numeric:tabular-nums; }
+.zones-admin{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 26px; }
+.zones-admin li{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); }
+.zones-admin li > span{ min-width:0; }
+.zones-admin .choix,.zones-admin select{ flex:0 0 170px; width:170px; }
+.plans-admin{ list-style:none; margin:0 0 14px; padding:0; }
+.plans-admin li{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+.plans-admin li a{ overflow-wrap:anywhere; }
+@media (max-width:760px){
+  .plafonds-admin{ font-size:13px; }
+  .plafonds-admin th,.plafonds-admin td{ padding:6px 4px; }
+  .zones-admin{ grid-template-columns:minmax(0,1fr); }
+  .zones-admin .choix,.zones-admin select{ flex-basis:140px; width:140px; }
 }

@@ -72,30 +72,474 @@ window.Homelia = (function () {
     profil = creation.data || { id: session.user.id, role: "membre" };
   }
 
-  /* ---------------- reprise des annonces sur les pages publiques ---------------- */
+  /* ---------------- reprise des annonces sur les pages publiques ----------------
+     La commune d'abord, le nom du programme dessous (demande du 23/12/2026). */
   function diapo(a, premiere) {
     var specs = (a.specs || []).slice(0, 3).join(" · ");
     return '<article class="slide' + (premiere ? " on" : "") + '" role="tabpanel" aria-hidden="'
-      + (premiere ? "false" : "true") + '" aria-label="' + echappe(a.nom + " à " + a.ville) + '">'
-      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " à " + a.ville + " (" + a.departement + ")") + '"'
-      + (premiere ? "" : ' loading="lazy"') + ">"
-      + '<span class="hero-tag">' + echappe(a.statut) + " · " + echappe(a.typologies || "") + "</span>"
-      + '<div class="hero-ann"><div><h2>' + echappe(a.nom) + "</h2>"
-      + '<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a7 7 0 1114 0c0 5.5-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>'
-      + echappe(a.ville) + '<span class="loc-dep"> · ' + echappe(a.departement_nom || "") + "\u00A0(" + echappe(a.departement) + ")</span></div>"
+      + (premiere ? "false" : "true") + '" aria-label="' + echappe(a.nom + " " + aVille(a.ville)) + '">'
+      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " " + aVille(a.ville) + " (" + a.departement + ")") + '"'
+      + (premiere ? "" : ' loading="lazy"') + ' width="1500" height="950">'
+      + '<span class="hero-tag">' + echappe(a.statut) + (a.typologies ? " · " + echappe(a.typologies) : "") + "</span>"
+      + '<div class="hero-ann"><div><h2>' + echappe(a.ville) + "</h2>"
+      + '<div class="loc">' + echappe(a.nom) + depart(a, "\u00A0") + "</div>"
       + '<p class="meta">' + echappe(specs) + "</p></div>"
       + '<div class="tarif"><b class="tabnum">' + echappe(a.prix || "Nous consulter") + "</b><span>"
       + echappe(a.prix_libelle || "") + "</span></div>"
-      + '<a class="btn" href="' + lien(a) + "\">Voir l'annonce "
+      + '<a class="btn" href="' + echappe(lien(a)) + "\">Voir l'annonce "
       + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>'
       + "</div></article>";
   }
 
+  /* « · Rhône (69) », à la suite du nom du programme */
+  function depart(a, esp) {
+    if (!a.departement && !a.departement_nom) return "";
+    return '<span class="loc-dep"> · ' + echappe(a.departement_nom || "") + (esp || " ")
+      + (a.departement ? "(" + echappe(a.departement) + ")" : "") + "</span>";
+  }
+
+  /* Zone ABC d'un programme : celle réglée dans l'admin (colonne « zone »,
+     supabase/correctif-05-programmes.sql), sinon celle de sa commune quand
+     un de nos programmes y est déjà (zonage du 26 juin 2026). */
+  var ZONES_COMMUNES = { "communay": "B1", "saint-julien": "C", "gleizé": "B1", "les chères": "B1",
+    "bassens": "C", "bourg-saint-christophe": "B1", "frans": "B2", "savigneux": "C", "coublevie": "B1",
+    "la chapelle-de-guinchay": "C", "drancy": "IDF", "thorigné-fouillard": "B1" };
+  function zoneDe(a) {
+    if (a && a.zone) return a.zone;
+    return a ? (ZONES_COMMUNES[String(a.ville || "").trim().toLowerCase()] || null) : null;
+  }
+
+  /* chemin d'une image sans son empreinte (?v=…) ni le domaine */
+  function chemin(src) {
+    return String(src || "").replace(/^https?:\/\/[^/]+(?=\/assets\/)/, "").split("?")[0];
+  }
+
+  /* Les programmes créés depuis l'admin, absents des pages écrites à
+     l'avance, sont ajoutés là où les programmes sont listés : menu
+     « Programmes », carte des territoires, pages de territoire, carrousels,
+     listes « Programme visé » et formulaire de contact. Chaque ajout porte
+     data-base, pour être refait proprement à la réponse suivante. */
+  function nouvellesParmi(toutes, liens) {
+    return toutes.filter(function (a) { return liens.indexOf(lien(a)) === -1; });
+  }
+  function pluriel(n) { return n + " programme" + (n > 1 ? "s" : ""); }
+
+  function completerMenu(toutes) {
+    var menus = $$(".menu-prog");
+    if (!menus.length && !$("#tiroir-prog") && !$("#carte-terr")) return;
+    var liens = $$(".menu-prog a.mp-prog:not([data-base])").map(function (x) { return x.getAttribute("href"); });
+    var neuves = nouvellesParmi(toutes, liens);
+    var parDep = {};
+    neuves.forEach(function (a) { (parDep[a.departement] = parDep[a.departement] || []).push(a); });
+
+    menus.forEach(function (menu) {
+      $$("[data-base]", menu).forEach(function (el) { el.remove(); });
+      var total = $$("a.mp-prog", menu).length + neuves.length;
+      Object.keys(parDep).forEach(function (dep) {
+        var groupe = null;
+        $$(".mp-groupe", menu).forEach(function (g) {
+          var s = g.querySelector(".mp-dep span");
+          if (s && s.textContent.trim().indexOf(dep + " ") === 0) groupe = g;
+        });
+        if (!groupe) {
+          var cols = $$(".mp-col", menu);
+          if (!cols.length) return;
+          var col = cols.reduce(function (m, c) { return c.children.length < m.children.length ? c : m; }, cols[0]);
+          groupe = document.createElement("div");
+          groupe.className = "mp-groupe";
+          groupe.dataset.base = "";
+          groupe.innerHTML = '<a class="mp-dep" href="/programmes.html"><b>' + echappe(parDep[dep][0].departement_nom || "Département " + dep)
+            + "</b><span>" + echappe(dep) + " · </span></a>";
+          col.appendChild(groupe);
+        }
+        parDep[dep].forEach(function (a) {
+          var l = document.createElement("a");
+          l.className = "mp-prog";
+          l.href = lien(a);
+          l.dataset.base = a.slug;
+          l.innerHTML = "<b>" + echappe(a.ville) + "</b><span>" + echappe(a.nom) + "</span>";
+          groupe.appendChild(l);
+        });
+        var span = groupe.querySelector(".mp-dep span");
+        if (span) span.textContent = dep + " · " + pluriel($$("a.mp-prog", groupe).length);
+      });
+      var tout = menu.querySelector(".mp-tout strong");
+      if (tout && /\d+/.test(tout.textContent)) tout.textContent = tout.textContent.replace(/\d+/, total);
+    });
+
+    /* menu du téléphone et carte de France : nombre de programmes par département */
+    var tiroir = $("#tiroir-prog > div");
+    if (tiroir) {
+      $$("[data-base]", tiroir).forEach(function (el) { el.remove(); });
+      Object.keys(parDep).forEach(function (dep) {
+        var nomDep = parDep[dep][0].departement_nom || "";
+        var lienDep = $$("a", tiroir).filter(function (x) { return nomDep && x.firstChild && x.firstChild.nodeValue === nomDep; })[0];
+        var span = lienDep && lienDep.querySelector("span");
+        if (span) {
+          if (span.dataset.n0 == null) span.dataset.n0 = parseInt(span.textContent, 10) || 0;
+          span.textContent = pluriel(Number(span.dataset.n0) + parDep[dep].length);
+        } else {
+          var tout = tiroir.querySelector(".tiroir-tout");
+          var n = document.createElement("a");
+          n.href = "/programmes.html";
+          n.dataset.base = "";
+          n.innerHTML = echappe(nomDep || "Département " + dep) + "<span>" + pluriel(parDep[dep].length) + "</span>";
+          tiroir.insertBefore(n, tout);
+        }
+      });
+    }
+    $$("#carte-terr .zone").forEach(function (z) {
+      if (z.dataset.nb0 == null) z.dataset.nb0 = z.dataset.nb || "";
+      var dep = Object.keys(parDep).filter(function (d) { return parDep[d][0].departement_nom === z.dataset.nom; })[0];
+      var n = (parseInt(z.dataset.nb0, 10) || 0) + (dep ? parDep[dep].length : 0);
+      z.dataset.nb = dep ? pluriel(n) : z.dataset.nb0;
+      z.setAttribute("aria-label", z.dataset.nom + ", " + z.dataset.nb);
+      var titre = z.querySelector("title");
+      if (titre) {
+        if (titre.dataset.t0 == null) titre.dataset.t0 = titre.textContent;
+        titre.textContent = dep ? titre.dataset.t0.replace(/\d+ programmes?/, pluriel(n)) : titre.dataset.t0;
+      }
+    });
+  }
+
+  /* Nombres de programmes écrits dans les pages (data-nbprog = "tout" ou
+     numéro du département) : un programme créé depuis l'admin y est compté.
+     Un texte modifié depuis l'admin (table « textes ») n'est pas touché. */
+  function completerNombres(toutes) {
+    var neuves = toutes.filter(function (a) { return !a.page_statique; });
+    $$("[data-nbprog]").forEach(function (el) {
+      var cle = el.closest("[data-e]");
+      if (cle && lignesTextes[cle.getAttribute("data-e")]) return;
+      if (el.dataset.n0 == null) {
+        var m = el.textContent.match(/\d+/);
+        if (!m) return;
+        el.dataset.n0 = m[0];
+      }
+      var code = el.dataset.nbprog;
+      var plus = neuves.filter(function (a) { return code === "tout" || a.departement === code; }).length;
+      var n = Number(el.dataset.n0) + plus;
+      var t = el.firstChild && el.firstChild.nodeType === 3 && el.childNodes.length === 1 ? el.firstChild : null;
+      if (!t) return;
+      var neuf = t.nodeValue.replace(/\d+/, String(n)).replace(/programmes?\b/, n > 1 ? "programmes" : "programme");
+      if (neuf !== t.nodeValue) t.nodeValue = neuf;
+    });
+  }
+
+  /* pages de territoire : les cartes des programmes du département */
+  function completerTerritoire(toutes) {
+    var m = location.pathname.match(/\/territoires\/([a-z0-9-]+)/);
+    if (!m) return;
+    var dep = $('.mp-dep[href="/territoires/' + m[1] + '.html"] span');
+    var code = dep ? dep.textContent.trim().split(" ")[0] : "";
+    var grille = $("main .cards");
+    if (!code || !grille) return;
+    $$("[data-base]", grille).forEach(function (el) { el.remove(); });
+    var liens = $$("a.card", grille).map(function (x) { return x.getAttribute("href"); });
+    nouvellesParmi(toutes.filter(function (a) { return a.departement === code; }), liens).forEach(function (a) {
+      grille.insertAdjacentHTML("beforeend", carte(a));
+      grille.lastElementChild.dataset.base = a.slug;
+    });
+  }
+
+  /* listes « Programme visé » (simulateur) et formulaire de contact */
+  function completerListes(toutes) {
+    var sim = $("#sim-prog");
+    if (sim) {
+      $$("option[data-base]", sim).forEach(function (o) { o.remove(); });
+      var connus = $$("option", sim).map(function (o) { return o.value; });
+      toutes.forEach(function (a) {
+        var z = zoneDe(a), o = sim.querySelector('option[value="' + a.slug + '"]');
+        /* zone changée dans l'admin : le calcul suit (sauf plafonds abaissés) */
+        if (o && a.zone && o.dataset.zone !== a.zone && !o.hasAttribute("data-abaisse")) o.dataset.zone = a.zone;
+        if (connus.indexOf(a.slug) > -1 || !z) return;
+        o = document.createElement("option");
+        o.value = a.slug;
+        o.dataset.zone = z;
+        o.dataset.commune = a.ville;
+        o.dataset.base = "";
+        o.textContent = a.ville + " (" + a.departement + ") · " + a.nom;
+        /* à côté des programmes de la même commune, sinon du même département */
+        var opts = $$("option", sim);
+        var voisins = opts.filter(function (x) { return x.dataset.commune === a.ville; });
+        if (!voisins.length) voisins = opts.filter(function (x) { return x.value && x.textContent.indexOf("(" + a.departement + ")") > -1; });
+        var apres = voisins[voisins.length - 1];
+        if (apres) apres.after(o); else sim.appendChild(o);
+      });
+      if (sim.homeliaRafraichir) sim.homeliaRafraichir();
+      var rfr = $("#rfr");
+      if (rfr) rfr.dispatchEvent(new Event("input"));
+    }
+    var contact = $("#programme");
+    if (contact) {
+      $$("option[data-base]", contact).forEach(function (o) { o.remove(); });
+      var deja = $$("option", contact).map(function (o) { return o.dataset.slug; });
+      toutes.forEach(function (a) {
+        if (deja.indexOf(a.slug) > -1) return;
+        var o = document.createElement("option");
+        o.dataset.slug = a.slug;
+        o.dataset.base = "";
+        o.value = o.textContent = a.ville + " (" + a.departement + ") · " + a.nom;
+        contact.appendChild(o);
+      });
+      if (contact.homeliaRafraichir) contact.homeliaRafraichir();
+      var voulu = new URLSearchParams(location.search).get("programme");
+      var choisi = voulu && contact.querySelector('option[data-base][data-slug="' + voulu.replace(/[^a-z0-9-]/gi, "") + '"]');
+      if (choisi && contact.selectedIndex <= 0) {
+        contact.value = choisi.value;
+        var msg = $("#message");
+        if (msg) msg.placeholder = "Je souhaite des informations sur " + choisi.value + ".";
+      }
+    }
+  }
+
+  /* Photos modifiées depuis l'admin : sur les fiches écrites à l'avance et
+     sur leurs cartes, la photo de la base remplace celle de la page, dans
+     le même cadre (rien ne bouge). */
+  function poserPhoto(img, src) {
+    if (!img || !src || chemin(img.getAttribute("src")) === chemin(src)) return;
+    img.removeAttribute("srcset");
+    img.src = src;
+  }
+  function appliquerPhotos(toutes) {
+    var parLien = {};
+    toutes.forEach(function (a) { if (a.page_statique) parLien[a.page_statique] = a; });
+    $$("a.card").forEach(function (c) {
+      var a = parLien[c.getAttribute("href")];
+      if (a && a.image_url) poserPhoto(c.querySelector(".card-img img"), a.image_url);
+    });
+    var meta = $('meta[name="programme"]');
+    var a = meta ? toutes.filter(function (x) { return x.slug === meta.content; })[0] : null;
+    if (!a) return;
+    var tete = $("main .chevauche img"), ancienne = tete ? chemin(tete.getAttribute("src")) : "";
+    if (a.image_url) poserPhoto(tete, a.image_url);
+    /* les autres photos de la fiche (à côté du texte, sous la situation) :
+       la seconde photo si elle est réglée, sinon la photo principale là où
+       la page la répétait */
+    $$("main section:not(.chevauche) img").forEach(function (im) {
+      if (im.closest(".cards,.carte,.rail,#lots") || /plan/.test(im.getAttribute("src") || "")) return;
+      if (a.image2_url) poserPhoto(im, a.image2_url);
+      else if (a.image_url && chemin(im.getAttribute("src")) === ancienne) poserPhoto(im, a.image_url);
+    });
+    /* plaquette : une même photo ne s'imprime qu'une fois */
+    var vues = {};
+    $$("main img").forEach(function (im) {
+      im.classList.remove("deja-vue");
+      if (im.closest(".cards,.carte")) return;
+      var f = chemin(im.getAttribute("src"));
+      if (vues[f]) im.classList.add("deja-vue"); else vues[f] = true;
+    });
+    /* zone réglée dans l'admin : le simulateur de la fiche la suit */
+    var sim = $("#sim-form"), rfr = $("#rfr");
+    if (sim && rfr && a.zone && a.zone !== sim.dataset.zone && !sim.hasAttribute("data-abaisse")) {
+      sim.dataset.zone = a.zone;
+      rfr.dispatchEvent(new Event("input"));
+    }
+  }
+
+  /* ---------------- plans des logements à télécharger ----------------
+     Plans déposés dans l'admin (colonne « plans » : [{libelle, url}], fichiers
+     du rangement « plans »). Sur la fiche, le bloc n'apparaît que si le
+     programme a au moins un plan : rien ne s'affiche avant le passage de
+     supabase/correctif-05-programmes.sql. Le visiteur laisse nom, prénom,
+     e-mail et téléphone ; la demande est rangée dans « messages » (onglet
+     Demandes de l'admin), l'alerte e-mail part, puis le plan se télécharge.
+     Le bloc ne s'imprime pas dans la plaquette (règle .plans-dl de site.css). */
+  var MEMO_CONTACT = "homelia-contact-plan";
+  function adresseTelechargement(p) {
+    var url = String(p.url || "");
+    /* rangement Supabase : « ?download= » fait enregistrer le fichier au lieu de l'ouvrir */
+    if (/\/storage\/v1\/object\/public\//.test(url)) {
+      var ext = (url.split("?")[0].match(/\.[a-z0-9]{2,4}$/i) || [""])[0];
+      var nom = String(p.libelle || "plan").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return url + (url.indexOf("?") > -1 ? "&" : "?") + "download=" + encodeURIComponent("plan-" + (nom || "logement") + ext.toLowerCase());
+    }
+    return url;
+  }
+  function telecharger(p) {
+    var l = document.createElement("a");
+    l.href = adresseTelechargement(p);
+    l.setAttribute("download", "");
+    l.rel = "noopener";
+    document.body.appendChild(l);
+    l.click();
+    l.remove();
+  }
+  function plansValides(form) {
+    var ok = true;
+    $$("[data-req]", form).forEach(function (f) {
+      var bon = f.type === "checkbox" ? f.checked : f.value.trim().length > 1;
+      if (bon && f.type === "email") bon = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.value.trim());
+      if (bon && f.type === "tel") bon = /^\+?\d{10,15}$/.test(f.value.replace(/[\s.\-()]/g, ""));
+      f.closest(".fw").classList.toggle("bad", !bon);
+      if (!bon) ok = false;
+    });
+    var premier = $(".bad [data-req]", form);
+    if (premier) premier.focus();
+    return ok;
+  }
+  function afficherPlans(a) {
+    var ancien = $("#plans-logements");
+    if (ancien) ancien.remove();
+    var plans = (a && Array.isArray(a.plans) ? a.plans : []).filter(function (p) { return p && p.url && p.libelle; });
+    if (!plans.length) return;
+    var sim = $("#sim-form"), fin = $("main .final");
+    var avant = (sim && sim.closest("section")) || $("#a-autres-bloc") || (fin && fin.closest("section"));
+    if (!avant) return;
+    var sec = document.createElement("section");
+    sec.id = "plans-logements";
+    sec.className = "plans-dl";
+    var fleche = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>';
+    sec.innerHTML = '<div class="wrap">'
+      + '<div class="sec-tete"><div><p class="eyebrow">Plans des logements</p>'
+      + '<h2 class="titre">Télécharger un plan</h2></div>'
+      + '<p class="sec-intro">Choisissez un logement, laissez vos coordonnées&nbsp;: le plan se télécharge aussitôt.</p></div>'
+      + '<ul class="plans-liste">' + plans.map(function (p, i) {
+          var pdf = /\.pdf(\?|$)/i.test(p.url);
+          return '<li><span class="plans-nom"><b>' + echappe(p.libelle) + "</b><small>" + (pdf ? "PDF" : "Image") + "</small></span>"
+            + '<button class="btn btn-sm btn-ghost" type="button" data-plan="' + i + '" aria-controls="plans-form">Télécharger ' + fleche + "</button></li>";
+        }).join("") + "</ul>"
+      + '<form class="form plans-form" id="plans-form" novalidate hidden>'
+      + '<p class="plans-choisi" id="plans-choisi"></p>'
+      + '<div class="row"><div class="fw"><label for="pl-nom">Nom *</label><input id="pl-nom" name="nom" type="text" autocomplete="family-name" data-req><span class="err">Merci d\'indiquer votre nom.</span></div>'
+      + '<div class="fw"><label for="pl-prenom">Prénom *</label><input id="pl-prenom" name="prenom" type="text" autocomplete="given-name" data-req><span class="err">Merci d\'indiquer votre prénom.</span></div></div>'
+      + '<div class="row"><div class="fw"><label for="pl-email">Adresse e-mail *</label><input id="pl-email" name="email" type="email" autocomplete="email" data-req><span class="err">Merci d\'indiquer une adresse e-mail valide.</span></div>'
+      + '<div class="fw"><label for="pl-tel">Téléphone *</label><input id="pl-tel" name="tel" type="tel" autocomplete="tel" data-req><span class="err">Merci d\'indiquer un numéro de téléphone valide.</span></div></div>'
+      + '<div class="fw"><label class="check"><input id="pl-rgpd" type="checkbox" data-req><span>J\'accepte que mes coordonnées servent à m\'envoyer ce plan et à me recontacter au sujet de ce programme, conformément à la <a href="/confidentialite.html">politique de confidentialité</a>. *</span></label>'
+      + '<span class="err">Merci d\'accepter l\'utilisation de vos coordonnées.</span></div>'
+      + '<div class="plans-actions"><button class="btn" type="submit">Télécharger le plan ' + fleche + '</button>'
+      + '<button class="btn btn-ghost" type="button" data-fermer>Annuler</button></div>'
+      + '<div class="form-ok" id="plans-ok" role="status"></div>'
+      + "</form></div>";
+    avant.parentNode.insertBefore(sec, avant);
+
+    var form = $("#plans-form", sec), ok = $("#plans-ok", sec), choisi = null;
+    try {
+      var memo = JSON.parse(sessionStorage.getItem(MEMO_CONTACT) || "null");
+      if (memo) ["nom", "prenom", "email", "tel"].forEach(function (k) { if (memo[k]) form.elements[k].value = memo[k]; });
+    } catch (e) { /* stockage indisponible */ }
+    $$("[data-plan]", sec).forEach(function (b) {
+      b.addEventListener("click", function () {
+        choisi = plans[Number(b.dataset.plan)];
+        $$("[data-plan]", sec).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        $("#plans-choisi", sec).innerHTML = "Plan «&nbsp;<b>" + echappe(choisi.libelle) + "</b>&nbsp;», <b>" + echappe(a.ville) + "</b> · " + echappe(a.nom);
+        ok.classList.remove("show");
+        form.hidden = false;
+        form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        var vide = $$("input:not([type=checkbox])", form).filter(function (f) { return !f.value.trim(); })[0];
+        (vide || $("button[type=submit]", form)).focus({ preventScroll: true });
+      });
+    });
+    $("[data-fermer]", sec).addEventListener("click", function () {
+      form.hidden = true;
+      $$("[data-plan]", sec).forEach(function (x) { x.removeAttribute("aria-pressed"); });
+    });
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      if (!choisi || !plansValides(form)) return;
+      var nom = form.elements.nom.value.trim(), prenom = form.elements.prenom.value.trim(),
+          email = form.elements.email.value.trim(), tel = form.elements.tel.value.trim(),
+          bouton = $("button[type=submit]", form), plan = choisi;
+      var programme = a.ville + (a.departement ? " (" + a.departement + ")" : "") + " · " + a.nom;
+      bouton.disabled = true;
+      var r;
+      try {
+        r = await envoyerMessage({
+          nom: prenom + " " + nom, email: email, telephone: tel, annonce: a.id || null,
+          contenu: "Téléchargement du plan « " + plan.libelle + " ».\nProgramme : " + programme + "."
+        }, { type: "Téléchargement de plan", programme: programme + ", plan « " + plan.libelle + " »" });
+      } catch (err) { r = { error: err }; }
+      bouton.disabled = false;
+      if (!r || r.error) {
+        ok.classList.add("show", "ko");
+        ok.textContent = "Le téléchargement n'a pas pu démarrer. Réessayez dans un instant, ou appelez-nous au 04\u00A065\u00A084\u00A087\u00A011.";
+        return;
+      }
+      try { sessionStorage.setItem(MEMO_CONTACT, JSON.stringify({ nom: nom, prenom: prenom, email: email, tel: tel })); } catch (err) { /* idem */ }
+      telecharger(plan);
+      ok.classList.remove("ko");
+      ok.innerHTML = "Merci " + echappe(prenom) + ", le plan «&nbsp;" + echappe(plan.libelle) + "&nbsp;» se télécharge. "
+        + 'S\'il ne s\'ouvre pas, <a href="' + echappe(adresseTelechargement(plan)) + '" download rel="noopener">cliquez ici</a>.';
+      ok.classList.add("show");
+    });
+  }
+
+  /* ---------------- plafonds de ressources réglés dans l'admin ----------------
+     Table « plafonds » (correctif 05). Elle n'est demandée qu'une fois la
+     colonne « plans » présente dans les annonces (même correctif) : avant,
+     aucune requête, donc aucune erreur, et site.js garde ses montants. */
+  async function lirePlafonds() {
+    var r;
+    try { r = await db.from("plafonds").select("zone,personnes,montant"); } catch (e) { return null; }
+    if (!r || r.error || !r.data || !r.data.length) return null;
+    var g = { A: [], B1: [], B2_C: [] };
+    r.data.forEach(function (l) {
+      if (g[l.zone] && l.personnes >= 1 && l.personnes <= 7) g[l.zone][l.personnes - 1] = Number(l.montant);
+    });
+    window.HOMELIA_PLAFONDS = g;
+    if (window.homeliaPlafonds) window.homeliaPlafonds(g);
+    return g;
+  }
+
+  /* Dernier état connu, gardé dans le navigateur : à la visite suivante, le
+     menu et les photos sont complétés tout de suite, sans attendre le réseau. */
+  var MEMO_ANN = "homelia-annonces";
+  var CHAMPS_MEMO = ["id", "slug", "nom", "ville", "departement", "departement_nom", "statut", "typologies",
+    "prix", "prix_libelle", "logements", "accroche", "specs", "image_url", "image2_url", "page_statique",
+    "prix_num", "zone", "mis_en_avant", "ordre"];
+  function memoriserAnnonces(toutes) {
+    try {
+      localStorage.setItem(MEMO_ANN, JSON.stringify(toutes.map(function (a) {
+        var l = {}; CHAMPS_MEMO.forEach(function (k) { if (a[k] != null) l[k] = a[k]; }); return l;
+      })));
+    } catch (e) { /* navigation privée : on s'en passe */ }
+  }
+  function completerPages(toutes) {
+    try { completerMenu(toutes); } catch (e) { /* une page sans menu */ }
+    try { completerTerritoire(toutes); } catch (e) { /* idem */ }
+    try { completerNombres(toutes); } catch (e) { /* idem */ }
+    try { appliquerPhotos(toutes); } catch (e) { /* idem */ }
+  }
+  function completerDepuisMemo() {
+    try {
+      var memo = JSON.parse(localStorage.getItem(MEMO_ANN) || "null");
+      if (Array.isArray(memo) && memo.length) completerPages(memo);
+    } catch (e) { /* mémoire illisible : on attend la base */ }
+  }
+
+  /* carrousel « Nos programmes » de l'accueil : réglé depuis l'admin
+     (case « Dans la bande Nos programmes ») une fois la colonne « carrousel »
+     créée ; avant, seuls les programmes nouveaux s'ajoutent à la bande. */
+  function reprendreRail(rail, toutes) {
+    var regle = toutes.some(function (a) { return "carrousel" in a; });
+    $$("[data-base]", rail).forEach(function (el) { el.remove(); });
+    if (regle) {
+      var choix = toutes.filter(function (a) { return a.carrousel; });
+      if (!choix.length) return;
+      rail.innerHTML = choix.map(function (a) { return carte(a); }).join("");
+    } else {
+      var liens = $$("a.card", rail).map(function (x) { return x.getAttribute("href"); });
+      nouvellesParmi(toutes.filter(function (a) { return !a.page_statique; }), liens).forEach(function (a) {
+        rail.insertAdjacentHTML("beforeend", carte(a));
+        rail.lastElementChild.dataset.base = a.slug;
+      });
+    }
+    if (window.homeliaRail) window.homeliaRail();
+  }
+
   async function reprendreAnnonces() {
-    var rotator = $("#heroRotator"), liste = $("#liste");
-    if (!rotator && !liste) return;   /* la promesse se résout quand même */
+    var rotator = $("#heroRotator"), liste = $("#liste"), rail = $("#rail");
     var toutes = await annonces();
     if (!toutes || !toutes.length) return;
+    memoriserAnnonces(toutes);
+    completerPages(toutes);
+    try { completerListes(toutes); } catch (e) { /* page sans liste */ }
+    if ("plans" in toutes[0]) {
+      lirePlafonds();
+      /* fiche écrite à l'avance : ses plans à télécharger */
+      var meta = $('meta[name="programme"]');
+      var fiche = meta ? toutes.filter(function (x) { return x.slug === meta.content; })[0] : null;
+      if (fiche) try { afficherPlans(fiche); } catch (e) { /* bloc facultatif */ }
+    }
 
     if (rotator) {
       var avant = toutes.filter(function (a) { return a.mis_en_avant; });
@@ -104,6 +548,8 @@ window.Homelia = (function () {
       rotator.insertAdjacentHTML("afterbegin", avant.map(function (a, i) { return diapo(a, i === 0); }).join(""));
       if (window.homeliaInitRotator) window.homeliaInitRotator();
     }
+
+    if (rail) reprendreRail(rail, toutes);
 
     if (liste) {
       var connus = $$("[data-slug]", liste).map(function (el) { return el.dataset.slug; });
@@ -115,7 +561,7 @@ window.Homelia = (function () {
         bloc.dataset.typo = typologies(a.typologies).join(" ");
         bloc.dataset.prix = a.prix_num || "";
         bloc.dataset.statut = (a.statut || "").toLowerCase();
-        bloc.dataset.texte = [a.nom, a.ville, a.departement_nom, a.departement, a.accroche]
+        bloc.dataset.texte = [a.ville, a.nom, a.departement_nom, a.departement, a.accroche]
           .filter(Boolean).join(" ").toLowerCase();
         bloc.innerHTML = carte(a);
         liste.appendChild(bloc);
@@ -331,6 +777,7 @@ window.Homelia = (function () {
 
   async function init() {
     appliquerTextes();
+    completerDepuisMemo();
     if (!actif) { majEntete(); prevenir(); return; }
     /* Si le réseau ne répond pas, on n'attend pas indéfiniment : la page doit
        s'afficher, quitte à considérer le visiteur comme déconnecté. */
@@ -392,7 +839,8 @@ window.Homelia = (function () {
   async function annonces(options) {
     options = options || {};
     if (!actif) return null;
-    var r = db.from("annonces").select("*").order("ordre").order("nom");
+    /* à ordre égal, par commune (la commune d'abord, 23/12/2026) */
+    var r = db.from("annonces").select("*").order("ordre").order("ville").order("nom");
     if (options.misEnAvant) r = db.from("annonces").select("*").eq("mis_en_avant", true).order("ordre");
     if (!options.toutes) r = r.eq("publiee", true);
     var res = await r;
@@ -419,7 +867,19 @@ window.Homelia = (function () {
     return nums.sort().map(function (n) { return "T" + n; });
   }
 
-  function lien(a) { return a.page_statique || ("/annonce.html?a=" + encodeURIComponent(a.slug)); }
+  /* adresse d'une fiche : la page écrite à l'avance (chemin du site
+     seulement), sinon la fiche générique */
+  function lien(a) {
+    var p = String(a.page_statique || "");
+    return /^\/(?!\/)[^\s"'<>]*$/.test(p) ? p : "/annonce.html?a=" + encodeURIComponent(a.slug);
+  }
+
+  /* « aux Chères », « au Bourg », « à La Chapelle », « à Communay » */
+  function aVille(v) {
+    v = String(v == null ? "" : v).trim();
+    var m = v.match(/^(Les|Le)\s+(.+)$/);
+    return m ? (m[1] === "Les" ? "aux " : "au ") + m[2] : "à " + v;
+  }
 
   function image(a) {
     return a.image_url || "/assets/img/communay-1.jpg";
@@ -569,27 +1029,28 @@ window.Homelia = (function () {
       ? '<button class="fav" type="button" data-fav="' + a.id + '" aria-label="Ajouter aux favoris">'
         + '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-9.4A3.8 3.8 0 0112 8a3.8 3.8 0 017 2.6C19 15.4 12 20 12 20z"/></svg></button>'
       : "";
-    return '<a class="card" href="' + lien(a) + '">'
+    return '<a class="card" href="' + echappe(lien(a)) + '">'
       + '<div class="card-tete"><span class="card-type" title="' + libelle + '">' + ICONES[genre]
       + '<span class="vh">' + libelle + "</span></span>"
-      + '<div class="card-titre"><h3>' + echappe(a.nom) + '</h3><p class="loc">' + echappe(a.ville)
-      + '<span class="loc-dep"> · ' + echappe(a.departement_nom || "") + " (" + echappe(a.departement) + ")</span></p></div></div>"
+      + '<div class="card-titre"><h3>' + echappe(a.ville) + '</h3><p class="loc">' + echappe(a.nom)
+      + depart(a) + "</p></div></div>"
       + '<ul class="card-infos">' + puces + "</ul>"
       + '<div class="card-img"><span class="chip">' + echappe(a.statut || "") + "</span>" + coeur
-      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " à " + a.ville) + '" loading="lazy">'
+      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " " + aVille(a.ville)) + '" loading="lazy">'
       + '<span class="card-prix"><span><small>' + echappe(a.prix_libelle || "") + "</small><b>"
       + echappe(a.prix || "Nous consulter") + '</b></span><i aria-hidden="true">'
       + '<svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></i></span></div></a>';
   }
 
   return {
-    actif: actif, db: db, init: init, auChangement: auChangement, destination: destination,
+    actif: actif, db: db, init: init, aVille: aVille, auChangement: auChangement, destination: destination,
     pret: function () { return pret; }, enRecuperation: function () { return recuperation; },
     reseauKo: function () { return reseauKo; },
     utilisateur: utilisateur, profil: function () { return profil; }, estResponsable: estResponsable,
     annonces: annonces, annonce: annonce, reprendreAnnonces: reprendreAnnonces, activerFavoris: activerFavoris, lien: lien, image: image, carte: carte,
     mesFavoris: mesFavoris, estFavori: estFavori, basculerFavori: basculerFavori,
     envoyerMessage: envoyerMessage, mesMessages: mesMessages, tousLesMessages: tousLesMessages,
+    afficherPlans: afficherPlans, lirePlafonds: lirePlafonds,
     connexion: connexion, inscription: inscription, motDePasseOublie: motDePasseOublie,
     deconnexion: deconnexion, majCompte: majCompte,
     textes: {

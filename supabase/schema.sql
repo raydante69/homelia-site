@@ -157,7 +157,7 @@ create policy "profil modifiable par son propriétaire" on public.profils
 
 drop policy if exists "profil créable par son propriétaire" on public.profils;
 create policy "profil créable par son propriétaire" on public.profils
-  for insert with check (auth.uid() = id);
+  for insert with check (auth.uid() = id and role = 'membre');  -- jamais « responsable » (correctif-05)
 
 -- Annonces : lecture publique des annonces publiées, écriture réservée aux responsables
 drop policy if exists "annonces publiques en lecture" on public.annonces;

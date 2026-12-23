@@ -340,3 +340,69 @@ au-dessus, la valeur dessous, la case à la hauteur de son contenu.
 - Les repères `data-e` ne sont pas touchés.
 - Pas de `text-wrap:balance` sur la valeur : le montant doit rester seul sur
   sa ligne quand le prix passe sur deux lignes (« À partir de / 199 000 € »).
+
+## demandes-homelia-2026-12.mjs
+
+Retours de Homelia du 23/12/2026, la part qui touche aux pages :
+
+- **la commune d'abord** partout où un programme est cité (menu
+  « Programmes », cartes, carrousel de l'accueil, pied de page, listes
+  « Programme visé » et formulaire de contact, plan du site) ; sur une fiche,
+  la commune passe en gras dans la ligne d'information. La forme à reprendre
+  pour toute liste fabriquée par `app.js` est décrite dans `site.css`
+  (« commune d'abord ») ;
+- typologies : Communay « Duplex T3 – T4 », Coublevie « T2 à T3 »,
+  Bourg-Saint-Christophe « Maison T4 », Savigneux « T4 duplex » ;
+- Bassens calculé avec les plafonds des zones B2 et C (`data-abaisse`, lu par
+  le simulateur de `site.js`), alors que la commune est en zone A ;
+- simulateur de mensualité (« Votre budget ») retiré de toutes les pages ;
+- pied de page : « Accueil client » (97 rue Delandine, 69002 Lyon) et
+  « Siège social » (3 rue de Genève, 69006 Lyon) ; la commune ne s'y coupe
+  plus à son trait d'union ;
+- relecture : le carrousel du haut de l'accueil reprend les 5 programmes
+  « sur l'accueil » de la base, dans son ordre (`ORDRE_HERO`, à tenir à jour
+  si Homelia change ce réglage, sinon les photos changent au chargement) ;
+  note du héros commune d'abord ; menu « Programmes » souligné sur les pages
+  de territoire ; nombres de programmes repérés par `data-nbprog` (« tout »
+  ou numéro de département), que `app.js` augmente des programmes créés
+  depuis l'admin, sauf texte modifié par Homelia.
+
+Aucun repère `data-e` n'est retiré. Idempotent ; à relancer après l'ajout
+d'une page ou après `plafonds-2026.py`, puis `versionner.mjs` :
+
+    node outils/demandes-homelia-2026-12.mjs
+    node outils/demandes-homelia-2026-12.mjs --essai
+
+## Plans à télécharger et plafonds modifiables (23/12/2026, sans script)
+
+Pas de script à lancer : tout se règle dans l'admin, une fois
+`supabase/correctif-05-programmes.sql` passé dans Supabase (SQL Editor,
+coller le fichier, Run ; le mode d'emploi est en tête du fichier).
+
+- **Plans des logements** : rubrique « Plans des logements » de la fiche d'une
+  annonce dans l'admin (nom du plan, puis fichier PDF ou image, 20 Mo au plus,
+  rangement Supabase `plans`). Colonne `annonces.plans` = `[{libelle, url}]`.
+  Sur la fiche (les 12 pages de `programmes/` et `annonce.html`), `app.js`
+  (`afficherPlans`) ajoute le bloc « Télécharger un plan » avant le
+  simulateur, seulement s'il y a des plans. Le visiteur donne nom, prénom,
+  e-mail, téléphone et coche son accord ; la demande est rangée dans
+  `messages` (« Téléchargement du plan « … » »), l'alerte Web3Forms part, puis
+  le fichier se télécharge (`?download=` sur l'adresse Supabase). Le bloc ne
+  s'imprime pas (`.plans-dl` dans les règles d'impression).
+- **Plafonds** : onglet « Plafonds » de l'admin. Table `plafonds` (zone `A`,
+  `B1`, `B2_C` ; personnes 1 à 6, et 7 = « par personne en plus »), remplie
+  au départ avec les montants 2026 de `site.js`. `app.js` (`lirePlafonds`) la
+  lit dès que la colonne `plans` existe (donc aucune requête, aucune erreur
+  avant le correctif) et la passe à `window.homeliaPlafonds` (`site.js`) : le
+  simulateur prend ces montants et les tableaux `table.plafonds` (Le BRS,
+  Éligibilité) sont corrigés sur place là où un montant diffère. Le tableau
+  écrit dans la page reste la base pour Google : quand les nouveaux montants
+  votés arrivent, les mettre aussi dans `site.js`, `guide-du-brs.html`,
+  `eligibilite.html` et `plafonds-2026.py`.
+- **Zone de chaque programme** : même onglet (ou champ « Zone » de la fiche
+  d'une annonce). B2 et C lisent la même grille `B2_C`.
+- `window.homeliaChoix(select)` (`site.js`) : transforme en liste maison
+  `.choix` un `<select>` ajouté après le chargement de la page.
+- Tests sans écrire dans la base : faux compte responsable et colonnes
+  simulées, écritures bloquées (scripts de test hors dépôt, voir le rapport
+  de l'étape).

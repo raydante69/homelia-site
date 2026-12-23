@@ -192,7 +192,7 @@
       if (e.key === "Escape" && drawer.classList.contains("open")) { ouvrirMenu(false); burger.focus(); }
     });
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 1060 && drawer.classList.contains("open")) ouvrirMenu(false);
+      if (window.innerWidth > 1100 && drawer.classList.contains("open")) ouvrirMenu(false);
     });
     /* « Programmes » se déplie sur place, fermé à l'ouverture du menu */
     $$(".tiroir-ouvrir", drawer).forEach(function (b) {
@@ -239,9 +239,10 @@
   var rail = $("#rail");
   if (rail) {
     var dots = $("#dots"), prev = $("#prev"), next = $("#next"),
-        cards = $$(".card", rail);
+        /* relues à chaque fois : app.js peut refaire les cartes depuis la base */
+        cards = function () { return $$(".card", rail); };
     /* pas d'une carte à la suivante, écart compris, mesuré plutôt que supposé */
-    var step = function () { return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : rail.clientWidth; };
+    var step = function () { var c = cards(); return c.length > 1 ? c[1].offsetLeft - c[0].offsetLeft : rail.clientWidth; };
     var bout = function () { return rail.scrollWidth - rail.clientWidth; };
     /* Un point par position que le rail peut réellement atteindre : avec trois
        cartes visibles sur sept, cinq positions et non sept. Recalculé quand la
@@ -249,7 +250,7 @@
     var poser = function () {
       if (!dots) return 0;
       var n = bout() <= 8 ? 1 : Math.ceil((bout() - 8) / step()) + 1;
-      n = Math.min(n, cards.length);
+      n = Math.min(n, cards().length);
       if (dots.children.length !== n) {
         dots.innerHTML = "";
         for (var k = 0; k < n; k++) dots.insertAdjacentHTML("beforeend", "<i></i>");
@@ -307,6 +308,7 @@
     window.addEventListener("blur", stopper);
     rail.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
+    window.homeliaRail = sync;   /* rappelé par app.js après avoir refait les cartes */
     sync();
 
     /* Glisser le rail à la souris. Au doigt, le navigateur fait déjà défiler
@@ -358,18 +360,46 @@
   }
 
   /* ---- simulateur d'éligibilité (plafonds BRS) ---- */
+  /* Plafonds 2026 de revenu fiscal de référence (N-2) pour les opérations
+     PSLA et BRS, hors Île-de-France (fichier « Plafonds SIEG 2026 » transmis
+     par Homelia). En zones A et B1, ce sont les plafonds intermédiaires.
+     Index 0 à 5 : foyer de 1 à 6 personnes ; index 6 : par personne en plus.
+     Ces montants servent tant que la table « plafonds » (modifiable dans
+     l'admin, supabase/correctif-05-programmes.sql) n'existe pas. */
+  var plafonds = {
+    A:  [38844, 58057, 76105, 90863, 108107, 121650, 13557],
+    B1: [38844, 53579, 64431, 77783, 91503, 103122, 11506],
+    B2: [33771, 45100, 54235, 65476, 77023, 86805, 9683],
+    C:  [33771, 45100, 54235, 65476, 77023, 86805, 9683]
+  };
+  /* Plafonds réglés dans l'admin (lus par app.js) : le simulateur les prend,
+     et les tableaux « plafonds » des pages (Le BRS, Éligibilité) sont mis à
+     jour sur place, seulement là où un montant diffère de celui de la page. */
+  function plafondsDeLaBase(g) {
+    if (!g || typeof g !== "object") return;
+    var valide = function (l) { return Array.isArray(l) && l.length >= 6 && l.slice(0, 6).every(function (n) { return n > 0; }); };
+    if (valide(g.A)) plafonds.A = g.A.slice(0, 7);
+    if (valide(g.B1)) plafonds.B1 = g.B1.slice(0, 7);
+    if (valide(g.B2_C)) { plafonds.B2 = g.B2_C.slice(0, 7); plafonds.C = g.B2_C.slice(0, 7); }
+    var cols = [plafonds.A, plafonds.B1, plafonds.B2];
+    $$("table.plafonds").forEach(function (t) {
+      $$("tbody tr", t).forEach(function (tr, i) {
+        $$("td.num", tr).forEach(function (td, j) {
+          var n = cols[j] && cols[j][i], fort = td.querySelector("strong") || td;
+          if (!n || Number(fort.textContent.replace(/\D/g, "")) === n) return;
+          fort.innerHTML = (i === 6 ? "+&nbsp;" : "") + Math.round(n).toLocaleString("fr-FR").replace(/[\u202F\u00A0 ]/g, "&nbsp;")
+            + '<span class="eur">&nbsp;€</span>';
+        });
+      });
+    });
+    var curseur = $("#rfr");
+    if (curseur && $("#sim-form")) curseur.dispatchEvent(new Event("input"));
+  }
+  window.homeliaPlafonds = plafondsDeLaBase;
+  if (window.HOMELIA_PLAFONDS) plafondsDeLaBase(window.HOMELIA_PLAFONDS);
+
   var sim = $("#sim-form");
   if (sim) {
-    /* Plafonds 2026 de revenu fiscal de référence (N-2) pour les opérations
-       PSLA et BRS, hors Île-de-France (fichier « Plafonds SIEG 2026 » transmis
-       par Homelia). En zones A et B1, ce sont les plafonds intermédiaires.
-       Index 0 à 5 : foyer de 1 à 6 personnes. */
-    var plafonds = {
-      A:  [38844, 58057, 76105, 90863, 108107, 121650],
-      B1: [38844, 53579, 64431, 77783, 91503, 103122],
-      B2: [33771, 45100, 54235, 65476, 77023, 86805],
-      C:  [33771, 45100, 54235, 65476, 77023, 86805]
-    };
     var foyer = 3;
     var seg = $("#seg"), rfr = $("#rfr"), verdict = $("#verdict"), big = $("#vBig"),
         choix = $("#sim-prog"), note = $("#sim-note"), jauge = $(".gauge", sim),
@@ -379,15 +409,17 @@
     var euro = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0") + "\u00A0€"; };
     /* la zone vient de la fiche programme (data-zone) ou du programme choisi */
     function cible() {
-      if (choix) { var o = choix.options[choix.selectedIndex]; return { zone: o.dataset.zone, commune: o.dataset.commune }; }
-      return { zone: sim.dataset.zone || "B1", commune: sim.dataset.commune || "" };
+      /* data-abaisse : programme à plafonds abaissés (Bassens : grille des zones
+         B2 et C, à la demande de Homelia, quelle que soit la zone officielle) */
+      if (choix) { var o = choix.options[choix.selectedIndex]; return { zone: o.dataset.zone, commune: o.dataset.commune, abaisse: o.hasAttribute("data-abaisse") }; }
+      return { zone: sim.dataset.zone || "B1", commune: sim.dataset.commune || "", abaisse: sim.hasAttribute("data-abaisse") };
     }
     /* le bouton sous le résultat : il mène au formulaire de rappel et garde le
        calcul, qui sera joint à la demande (rien ne passe par l'adresse de la page) */
     function suite(libelle, etat, label, v, c) {
       if (!cta) return;
       var page = window.location.pathname.match(/programmes\/([a-z0-9-]+)/),
-          slug = page ? page[1] : (choix ? choix.value : "");
+          slug = page ? page[1] : (choix ? choix.value : (sim.dataset.programme || ""));
       cta.textContent = libelle;
       cta.href = "/contact.html" + (slug ? "?programme=" + slug : "") + "#ecrire";
       dernier = { foyer: label, rfr: euro(v), resume: "foyer de " + label + ", revenu fiscal de référence "
@@ -403,6 +435,7 @@
       var label = foyer === 6 ? "6 personnes et plus" : foyer + (foyer > 1 ? " personnes" : " personne");
       if (note) note.textContent = c.zone === "IDF"
         ? c.commune + " est en Île-de-France\u00A0: les plafonds franciliens diffèrent de ceux affichés ici, nous vous les communiquons."
+        : c.abaisse ? "Plafonds 2026 des zones B2 et C, retenus pour ce programme."
         : "Plafonds 2026 de la zone " + c.zone + ", celle de " + c.commune + ".";
       /* Île-de-France : hors du champ des plafonds dont nous disposons */
       if (!grille) {
@@ -422,8 +455,8 @@
       $("#vState").lastChild.textContent = ok ? "Éligible" : "Au-dessus du plafond";
       big.textContent = ok ? euro(p - v) + " de marge" : euro(v - p) + " au-dessus";
       $("#vText").textContent = ok
-        ? "Votre foyer de " + label + " reste sous le plafond de la zone " + c.zone + "."
-        : "Votre foyer de " + label + " dépasse le plafond de la zone " + c.zone + ". D'autres programmes, dans une autre zone, peuvent rester accessibles.";
+        ? "Votre foyer de " + label + " reste sous le plafond " + (c.abaisse ? "retenu pour ce programme" : "de la zone " + c.zone) + "."
+        : "Votre foyer de " + label + " dépasse le plafond " + (c.abaisse ? "retenu pour ce programme" : "de la zone " + c.zone) + ". D'autres programmes, dans une autre zone, peuvent rester accessibles.";
       suite(ok ? "Être rappelé avec ce résultat" : "En parler avec nous",
         ok ? "éligible, " + euro(p - v) + " de marge" : euro(v - p) + " au-dessus du plafond", label, v, c);
       if (pulse && !reduce) { big.classList.remove("pop"); void big.offsetWidth; big.classList.add("pop"); }
@@ -728,72 +761,6 @@
     });
   }
 
-  /* ---- simulateur de mensualité ---- */
-  var mens = $("#sim-mens");
-  if (mens) {
-    var euro = function (n) {
-      return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0") + "\u00A0€";
-    };
-    var champs = {
-      prix: $("#m-prix"), apport: $("#m-apport"), duree: $("#m-duree"),
-      taux: $("#m-taux"), surface: $("#m-surface"), redevance: $("#m-redevance")
-    };
-    /* prix et apport : champs texte, montant affiché avec ses espaces (« 199 000 ») */
-    var milliers = function (n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202F|\u00A0| /g, "\u00A0"); };
-    var montant = function (champ) {
-      var v = String(champ.value).trim();
-      if (/^\d+(\.\d{1,2})?$/.test(v)) return Number(v);
-      /* « 1 000,50 » : les centimes sont ignorés ; « 199.000 » : le point sépare les milliers */
-      return Number(v.replace(/\.(?=\d{3}(\D|$))/g, "").split(/[,.]/)[0].replace(/\D/g, "")) || 0;
-    };
-    var formater = function (champ) { if (champ.type === "text" && String(champ.value).replace(/\D/g, "")) champ.value = milliers(montant(champ)); };
-    champs.prix.value = mens.dataset.prix || 199000;
-    champs.surface.value = mens.dataset.surface || 60;
-    champs.redevance.value = mens.dataset.redevance || "";
-    champs.redevance.placeholder = mens.dataset.redevance ? "" : "à confirmer";
-
-    function calculer() {
-      var prix = montant(champs.prix),
-          apport = Math.min(montant(champs.apport), prix),
-          annees = Number(champs.duree.value),
-          taux = Number(champs.taux.value),
-          surface = Number(champs.surface.value) || 0,
-          parM2 = Number(champs.redevance.value) || 0;
-
-      $("#m-duree-val").textContent = annees + "\u00A0ans";
-      $("#m-taux-val").textContent = taux.toFixed(2).replace(".", ",") + "\u00A0%";
-
-      var emprunt = Math.max(prix - apport, 0),
-          t = taux / 100 / 12,
-          n = annees * 12,
-          credit = t > 0 ? emprunt * t / (1 - Math.pow(1 + t, -n)) : emprunt / n,
-          redev = surface * parM2;
-
-      $("#m-credit").textContent = euro(credit);
-      $("#m-redev").textContent = parM2 ? euro(redev) : "à confirmer";
-      $("#m-total").textContent = euro(credit + redev);
-      $("#m-emprunt").textContent = euro(emprunt);
-      $("#m-interets").textContent = euro(Math.max(credit * n - emprunt, 0));
-    }
-    Object.keys(champs).forEach(function (k) {
-      champs[k].addEventListener("input", calculer);
-    });
-    [champs.prix, champs.apport].forEach(function (champ) {
-      formater(champ);
-      champ.addEventListener("blur", function () { formater(champ); });
-    });
-    calculer();
-
-    /* Les fiches générées depuis la base renseignent le simulateur après coup. */
-    window.homeliaMensualite = function (prix, surface, redevance) {
-      if (prix) { champs.prix.value = prix; formater(champs.prix); }
-      if (surface) champs.surface.value = surface;
-      champs.redevance.value = redevance || "";
-      champs.redevance.placeholder = redevance ? "" : "à confirmer";
-      calculer();
-    };
-  }
-
   /* ---- recherche et filtres de la liste des programmes ---- */
   var recherche = $("#recherche");
   if (recherche) {
@@ -975,7 +942,12 @@
     });
   }
   var telephone = window.matchMedia("(max-width: 640px)");
-  $$("main select:not([multiple]):not([data-natif])").forEach(function (sel, n) {
+  /* window.homeliaChoix(sel) : même liste maison pour un <select> ajouté
+     après le chargement (admin : zone de chaque programme). */
+  var nChoix = 0;
+  function faireChoix(sel, n) {
+    if (sel.classList.contains("choix-natif")) return;
+    if (n == null) n = "x" + (nChoix++);
     var boite = document.createElement("div"),
         bouton = document.createElement("button"),
         texte = document.createElement("span"),
@@ -1006,17 +978,24 @@
     liste.setAttribute("role", "listbox");
     liste.hidden = true;
     bouton.setAttribute("aria-controls", liste.id);
-    [].forEach.call(sel.options, function (o, i) {
-      var li = document.createElement("li");
-      li.setAttribute("role", "option");
-      li.tabIndex = -1;
-      li.dataset.i = i;
-      li.textContent = o.textContent;
-      liste.appendChild(li);
-    });
+    var options = [];
+    /* Refaite aussi quand app.js ajoute des choix venus de la base
+       (programmes créés depuis l'admin) : sel.homeliaRafraichir(). */
+    function garnir() {
+      liste.textContent = "";
+      [].forEach.call(sel.options, function (o, i) {
+        var li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.tabIndex = -1;
+        li.dataset.i = i;
+        li.textContent = o.textContent;
+        liste.appendChild(li);
+      });
+      options = $$("li", liste);
+    }
+    garnir();
     boite.appendChild(bouton);
     boite.appendChild(liste);
-    var options = $$("li", liste);
 
     function majChoix() {
       var o = sel.options[sel.selectedIndex];
@@ -1081,10 +1060,13 @@
     sel.addEventListener("change", majChoix);
     suivreValeur(sel, majChoix);
     if (sel.form) sel.form.addEventListener("reset", function () { setTimeout(majChoix, 0); });
+    sel.homeliaRafraichir = function () { garnir(); majChoix(); };
     majChoix();
     if (telephone.addEventListener && [].some.call(sel.options, function (o) { return o.dataset.court; }))
       telephone.addEventListener("change", majChoix);
-  });
+  }
+  $$("main select:not([multiple]):not([data-natif])").forEach(function (sel, n) { faireChoix(sel, n); });
+  window.homeliaChoix = function (sel) { faireChoix(sel); };
   document.addEventListener("click", function (e) {
     if (!e.target.closest(".choix")) fermerListes(null);
   });
