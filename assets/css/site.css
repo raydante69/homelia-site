@@ -759,6 +759,16 @@ td.num,th.num{ text-align:right; }
 .reglage-liste li:last-child{ border-bottom:0; }
 .lien-modifier{ border:0; background:none; padding:0 0 0 6px; font:inherit; font-size:13.5px; color:var(--deep);
   text-decoration:underline; cursor:pointer; }
+.reglage-tete{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:4px; }
+.reglage-tete h3{ margin:0; }
+.reglage-ajout{ display:flex; flex-direction:column; gap:6px; margin:0 0 12px; padding:12px; border:1px solid var(--line); border-radius:10px; }
+.reglage-choix{ text-align:left; border:1px solid var(--line); background:#fff; border-radius:8px; padding:9px 12px; font:inherit; font-size:14.5px; cursor:pointer; }
+.reglage-choix:hover{ border-color:var(--deep); }
+.reglage-liste li{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.reglage-actions{ display:flex; gap:6px; flex:none; }
+.reglage-actions button{ min-width:40px; min-height:36px; border:1px solid var(--line); background:#fff; border-radius:8px; font:inherit; font-size:13.5px; color:var(--deep); cursor:pointer; padding:0 10px; }
+.reglage-actions button:hover:not(:disabled){ border-color:var(--deep); }
+.reglage-actions button:disabled{ opacity:.35; cursor:default; }
 @media (max-width:720px){ .reglage-accueil{ grid-template-columns:minmax(0,1fr); gap:22px; } }
 .editeur-actions{ position:sticky; bottom:0; z-index:5; display:flex; gap:10px; flex-wrap:wrap;
   margin-top:6px; padding:14px 0; background:var(--paper); border-top:1px solid var(--line); }

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=933d4953">
+<link rel="stylesheet" href="/assets/css/site.css?v=ab8d9c61">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
 <script src="/assets/js/app.js?v=8214c995" defer></script>
@@ -193,7 +193,7 @@
               <div class="fw large">
                 <label class="check"><input id="a-publiee" type="checkbox" checked><span>Annonce visible du public</span></label>
                 <label class="check" style="margin-top:10px"><input id="a-avant" type="checkbox"><span>Dans le carrousel du haut de l'accueil (grande photo)</span></label>
-                <label class="check" style="margin-top:10px" data-colonne="carrousel"><input id="a-carrousel" type="checkbox" checked><span>Dans la bande «&nbsp;Nos programmes&nbsp;» de l'accueil</span></label></div>
+                <label class="check" style="margin-top:10px" data-colonne="carrousel"><input id="a-carrousel" type="checkbox" checked><span>Dans «&nbsp;Nos programmes&nbsp;» de l'accueil</span></label></div>
               <div class="fw"><label for="a-ordre">Ordre d'affichage</label><input id="a-ordre" type="number" value="50">
                 <span class="note">Le plus petit nombre s'affiche en premier, dans les deux carrousels de l'accueil.</span></div>
             </div>
@@ -339,28 +339,88 @@ document.addEventListener("DOMContentLoaded", function () {
     if (annonces[0]) Object.keys(annonces[0]).forEach(function (k) { colonnes[k] = true; });
     $$("[data-colonne]").forEach(function (el) { el.hidden = !colonnes[el.dataset.colonne]; });
   }
-  /* Réglage de l'accueil : ce qui passe dans chacun des deux carrousels */
+  /* Réglage de l'accueil : ce qui passe dans chacun des deux carrousels.
+     Ajouter, retirer et déplacer se font ici, sans ouvrir la fiche.
+     L'ordre est le champ « ordre » des annonces, commun aux deux
+     carrousels : déplacer renumérote la liste (10, 20, 30…). */
   function reglageAccueil() {
     var enLigne = annonces.filter(function (a) { return a.publiee; }).sort(function (x, y) {
       return (x.ordre || 0) - (y.ordre || 0) || parCommune(x, y);
     });
-    function liste(titre, aide, choix) {
-      return "<h3>" + titre + "</h3><p class=\"sub\">" + aide + "</p>"
-        + (choix.length ? "<ol class=\"reglage-liste\">" + choix.map(function (a) {
-            return "<li><b>" + H.echappe(a.ville) + "</b> · " + H.echappe(a.nom)
-              + " <button class=\"lien-modifier\" type=\"button\" data-modifier=\"" + a.id + "\">Modifier</button></li>";
+    var cibles = [{ champ: "mis_en_avant", titre: "Carrousel du haut", aide: "La grande photo à droite du titre." }];
+    if (colonnes.carrousel) cibles.push({ champ: "carrousel", titre: "Nos programmes", aide: "Les cartes sous le simulateur." });
+    function bloc(c) {
+      var choix = enLigne.filter(function (a) { return a[c.champ]; }),
+          autres = enLigne.filter(function (a) { return !a[c.champ]; });
+      return '<div data-reglage="' + c.champ + '"><div class="reglage-tete"><h3>' + c.titre + "</h3>"
+        + (autres.length ? '<button class="btn btn-sm" type="button" data-ajouter>Ajouter un programme</button>' : "")
+        + '</div><p class="sub">' + c.aide + "</p>"
+        + (autres.length ? '<div class="reglage-ajout" hidden><p class="sub">Choisissez le programme à ajouter :</p>'
+            + autres.map(function (a) {
+                return '<button class="reglage-choix" type="button" data-mettre="' + a.id + '"><b>' + H.echappe(a.ville) + "</b> · " + H.echappe(a.nom) + "</button>";
+              }).join("") + "</div>" : "")
+        + (choix.length ? '<ol class="reglage-liste">' + choix.map(function (a, i) {
+            return "<li><span><b>" + H.echappe(a.ville) + "</b> · " + H.echappe(a.nom) + "</span>"
+              + '<span class="reglage-actions">'
+              + '<button type="button" data-monter="' + a.id + '" aria-label="Monter ' + H.echappe(a.ville) + '"' + (i ? "" : " disabled") + ">↑</button>"
+              + '<button type="button" data-descendre="' + a.id + '" aria-label="Descendre ' + H.echappe(a.ville) + '"' + (i < choix.length - 1 ? "" : " disabled") + ">↓</button>"
+              + '<button type="button" data-retirer="' + a.id + '">Retirer</button></span></li>';
           }).join("") + "</ol>"
-          : "<p class=\"note\">Aucun programme coché pour l'instant.</p>");
+          : '<p class="note">Aucun programme pour l\'instant.</p>')
+        + "</div>";
     }
-    var haut = enLigne.filter(function (a) { return a.mis_en_avant; });
     var html = "<h2>Page d'accueil</h2>"
-      + "<p class=\"sub\">Pour ajouter ou retirer un programme, ouvrez-le avec «&nbsp;Modifier&nbsp;», rubrique «&nbsp;Publication&nbsp;». L'ordre suit le champ «&nbsp;Ordre d'affichage&nbsp;».</p>"
-      + "<div class=\"reglage-accueil\"><div>" + liste("Carrousel du haut", "La grande photo à droite du titre.", haut) + "</div>";
-    if (colonnes.carrousel) html += "<div>" + liste("Bande «&nbsp;Nos programmes&nbsp;»", "Les cartes sous le simulateur.",
-      enLigne.filter(function (a) { return a.carrousel; })) + "</div>";
-    else html += "<div><h3>Bande «&nbsp;Nos programmes&nbsp;»</h3><p class=\"note\">Elle se règlera ici une fois le fichier supabase/correctif-05-programmes.sql passé dans Supabase. En attendant, elle montre les programmes d'origine et ceux ajoutés ici.</p></div>";
-    $("#accueil-reglage").innerHTML = html + "</div>";
-    $("#accueil-reglage").hidden = false;
+      + '<p class="sub">Ajoutez, retirez ou déplacez les programmes de chaque carrousel : le changement est visible tout de suite sur le site.</p>'
+      + '<div class="reglage-accueil">' + cibles.map(bloc).join("")
+      + (colonnes.carrousel ? "" : "<div><h3>Nos programmes</h3><p class=\"note\">Se règlera ici une fois le fichier supabase/correctif-05-programmes.sql passé dans Supabase.</p></div>")
+      + "</div>";
+    var zone = $("#accueil-reglage");
+    zone.innerHTML = html;
+    zone.hidden = false;
+
+    async function enregistrer(maj, message) {
+      for (var i = 0; i < maj.length; i++) {
+        var r = await H.db.from("annonces").update(maj[i].valeurs).eq("id", maj[i].id);
+        if (r.error) { dire("Modification impossible : " + r.error.message, false); return chargerAnnonces(); }
+      }
+      dire(message, true);
+      chargerAnnonces();
+    }
+    $$("[data-reglage]", zone).forEach(function (b) {
+      var champ = b.dataset.reglage,
+          choix = enLigne.filter(function (a) { return a[champ]; });
+      var ajouter = $("[data-ajouter]", b);
+      if (ajouter) ajouter.addEventListener("click", function () {
+        var liste = $(".reglage-ajout", b);
+        liste.hidden = !liste.hidden;
+        ajouter.textContent = liste.hidden ? "Ajouter un programme" : "Fermer";
+      });
+      $$("[data-mettre]", b).forEach(function (x) {
+        x.addEventListener("click", function () {
+          var v = {}; v[champ] = true;
+          /* placé en dernier de la liste */
+          var dernier = choix.length ? (choix[choix.length - 1].ordre || 0) : 0;
+          var a = annonces.find(function (y) { return y.id === x.dataset.mettre; });
+          if ((a.ordre || 0) <= dernier) v.ordre = dernier + 10;
+          enregistrer([{ id: a.id, valeurs: v }], "Programme ajouté.");
+        });
+      });
+      $$("[data-retirer]", b).forEach(function (x) {
+        x.addEventListener("click", function () {
+          var v = {}; v[champ] = false;
+          enregistrer([{ id: x.dataset.retirer, valeurs: v }], "Programme retiré.");
+        });
+      });
+      function deplacer(id, pas) {
+        var ordre = choix.slice(), i = ordre.findIndex(function (a) { return a.id === id; }), j = i + pas;
+        if (i < 0 || j < 0 || j >= ordre.length) return;
+        var t = ordre[i]; ordre[i] = ordre[j]; ordre[j] = t;
+        enregistrer(ordre.map(function (a, k) { return { id: a.id, valeurs: { ordre: (k + 1) * 10 }, avant: a.ordre }; })
+          .filter(function (m, k) { return m.avant !== (k + 1) * 10; }), "Ordre enregistré.");
+      }
+      $$("[data-monter]", b).forEach(function (x) { x.addEventListener("click", function () { deplacer(x.dataset.monter, -1); }); });
+      $$("[data-descendre]", b).forEach(function (x) { x.addEventListener("click", function () { deplacer(x.dataset.descendre, 1); }); });
+    });
   }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
   function carteAnnonce(a) {
