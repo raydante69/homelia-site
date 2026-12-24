@@ -572,6 +572,11 @@
     rappel.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!champsValides(rappel)) return;
+      /* sur une fiche programme, le formulaire porte lui-même le programme */
+      if (rappel.dataset.programme) {
+        rSlug = rappel.dataset.programme;
+        rProg = (rappel.dataset.nom || "").replace(/\s[—·]\s/, ", ");
+      }
       var prenom = rappel.elements.prenom.value.trim(), tel = rappel.elements.tel.value.trim(),
           moment = rappel.elements.moment.value, ok = $("#rappel-ok"), bouton = $("button[type=submit]", rappel);
       var contenu = ["Demande de rappel téléphonique.", "Moment préféré : " + moment + "."];
@@ -640,13 +645,21 @@
       var H = window.Homelia;
       if (H && H.actif) {
         var opt = form.elements.programme ? form.elements.programme.selectedOptions[0] : null;
-        var slug = opt ? opt.dataset.slug : null;
+        var slug = opt ? opt.dataset.slug : null, envoi = $("button[type=submit]", form);
+        /* un seul envoi, même si le visiteur appuie deux fois */
+        if (envoi.disabled) return;
+        envoi.disabled = true;
         (async function () {
-          var a = slug ? await H.annonce(slug) : null;
-          var r = await H.envoyerMessage({
-            nom: get("nom"), email: get("email"), telephone: get("tel"),
-            annonce: a ? a.id : null, foyer: get("foyer"), rfr: get("rfr"), contenu: get("message")
-          }, { type: "Message", programme: get("programme") });
+          var r;
+          try {
+            var a = slug ? await H.annonce(slug) : null;
+            r = await H.envoyerMessage({
+              nom: get("nom"), email: get("email"), telephone: get("tel"),
+              annonce: a ? a.id : null, foyer: get("foyer"), rfr: get("rfr"),
+              contenu: get("message").trim() || "Demande d'informations" + (get("programme") ? " : " + get("programme") : "") + "."
+            }, { type: "Message", programme: get("programme") });
+          } catch (err) { r = { error: err }; }
+          envoi.disabled = false;
           var ok = $("#form-ok");
           if (r.error) {
             ok.textContent = "Envoi impossible pour le moment. Écrivez-nous à contact@homelia-accession.fr.";

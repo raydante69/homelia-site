@@ -1394,6 +1394,7 @@ table.plafonds tr:last-child td{ color:var(--mut); }
 /* ---------- demande de rappel (page Contact) et bouton sous le simulateur ---------- */
 #rappel, #ecrire{ scroll-margin-top:104px; }
 .rappel-zone{ padding-bottom:0; }
+@media print{ .rappel-fiche{ display:none !important; } }
 #rappel-form{ background:var(--paper); border-radius:var(--r-bloc); padding:var(--pad); gap:14px; }
 #rappel-form :is(input,select){ background:var(--surf); min-height:53px; }
 /* les listes de ces deux formulaires ont le même fond que les autres champs */

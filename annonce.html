@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=7d9a783e">
+<link rel="stylesheet" href="/assets/css/site.css?v=16c0fc97">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
 <script src="/assets/js/supabase-config.js?v=3ef6966f" defer></script>
 <script src="/assets/js/app.js?v=7d537596" defer></script>
@@ -188,8 +188,12 @@ document.addEventListener("DOMContentLoaded", async function () {
   $("#a-accroche").textContent = nb(a.accroche || "");
   $("#a-eyebrow").innerHTML = "<strong>" + e(lieu) + "</strong>" + (a.statut ? " · " + e(a.statut) : "");
   $$('a.btn-sand[href^="/contact.html"]').forEach(function (b) {
-    b.href = "/contact.html?programme=" + encodeURIComponent(a.slug) + "#rappel";
+    b.href = "#rappel";
   });
+  var fRappel = $("#rappel-form");
+  if (fRappel) { fRappel.dataset.programme = a.slug; fRappel.dataset.nom = lieu + ", " + a.nom; }
+  var versContact = $('.final-cta a[href="/contact.html"]');
+  if (versContact) versContact.href = "/contact.html?programme=" + encodeURIComponent(a.slug) + "#ecrire";
   $("#a-plaquette").hidden = false;
 
   /* photo principale et chiffres clés */
@@ -336,6 +340,22 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 });
 </script>
+<section class="rappel-zone rappel-fiche" id="rappel"><div class="wrap">
+  <form class="form rappel" id="rappel-form" data-programme="" data-nom="" novalidate>
+    <div class="rappel-intro">
+      <h2>Être rappelé pour ce programme</h2>
+      <p>Prix à jour, logements encore disponibles, éligibilité&nbsp;: laissez votre numéro, nous vous rappelons. C'est sans engagement.</p>
+    </div>
+    <div class="rappel-champs">
+      <div class="fw"><label for="r-prenom">Prénom *</label><input id="r-prenom" name="prenom" type="text" autocomplete="given-name" data-req><span class="err">Merci d'indiquer votre prénom.</span></div>
+      <div class="fw"><label for="r-tel">Téléphone *</label><input id="r-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" data-req><span class="err">Merci d'indiquer un numéro complet.</span></div>
+      <div class="fw"><label for="r-moment">Moment préféré</label><select id="r-moment" name="moment"><option>Dès que possible</option><option>Le matin</option><option>À l'heure du déjeuner</option><option>L'après-midi</option><option>En fin de journée</option></select></div>
+      <div class="rappel-envoi"><button class="btn" type="submit">Me rappeler</button></div>
+    </div>
+    <p class="note rappel-note">Votre numéro sert uniquement à vous rappeler. Voir la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
+    <div class="form-ok" id="rappel-ok" role="status"></div>
+  </form>
+</div></section>
 <section><div class="wrap"><div class="final">
   <h2>Ce programme vous intéresse&nbsp;?</h2>
   <p>Nous vérifions votre éligibilité, chiffrons votre mensualité réelle et vous envoyons la grille de prix à jour. Réponse sous 24&nbsp;h.</p>
@@ -387,6 +407,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=bec08b81" defer></script>
+<script src="/assets/js/site.js?v=94c153f8" defer></script>
 </body>
 </html>

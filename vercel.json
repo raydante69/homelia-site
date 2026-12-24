@@ -251,6 +251,71 @@
       "permanent": true
     },
     {
+      "source": "/about-1-1",
+      "destination": "/programmes/les-cheres.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-bassens-73",
+      "destination": "/programmes/la-chapelle-de-guinchay.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-communay-69",
+      "destination": "/programmes/communay.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-communay-69-1",
+      "destination": "/programmes/gleize.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-gleizé-69",
+      "destination": "/programmes/saint-julien.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-gleiz%C3%A9-69",
+      "destination": "/programmes/saint-julien.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-les-chères-69",
+      "destination": "/programmes/savigneux.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-les-ch%C3%A8res-69",
+      "destination": "/programmes/savigneux.html",
+      "permanent": true
+    },
+    {
+      "source": "/copie-de-savigneux-01",
+      "destination": "/programmes/bassens.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-lescheres-brs",
+      "destination": "/programmes/les-cheres.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-throrignéfouillard-brs",
+      "destination": "/programmes/thorigne-fouillard.html",
+      "permanent": true
+    },
+    {
+      "source": "/programme-throrign%C3%A9fouillard-brs",
+      "destination": "/programmes/thorigne-fouillard.html",
+      "permanent": true
+    },
+    {
+      "source": "/savigneux",
+      "destination": "/programmes/savigneux.html",
+      "permanent": true
+    },
+    {
       "source": "/programmes",
       "destination": "/programmes.html",
       "permanent": true

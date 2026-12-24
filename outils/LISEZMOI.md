@@ -420,3 +420,18 @@ de sortie `dist`. Les redirections et les en-têtes restent à tenir dans
 Indique dans les pages la petite version (960 px, `assets/img/m/`) de chaque
 photo de programme, pour les téléphones. À relancer après l'ajout ou le
 changement d'une photo, puis `versionner.mjs`. Le relancer ne change rien.
+
+## conversion-2026-12.mjs
+
+Demandes plus faciles à envoyer (24/12/2026). Chaque fiche programme, et le
+modèle `annonce.html`, portent le formulaire « Être rappelé » (prénom,
+téléphone, moment préféré). Le programme part avec la demande : il est écrit
+dans `data-programme` et `data-nom` du formulaire. Les liens vers la page
+Contact gardent le programme regardé, et le message y est facultatif.
+
+À relancer après l'ajout d'une fiche dans `programmes/` (elle doit déjà être
+dans la liste de `contact.html`) :
+
+    node outils/conversion-2026-12.mjs
+    node outils/textes-modifiables.mjs
+    node outils/versionner.mjs
