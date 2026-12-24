@@ -78,8 +78,8 @@ window.Homelia = (function () {
     var specs = (a.specs || []).slice(0, 3).join(" · ");
     return '<article class="slide' + (premiere ? " on" : "") + '" role="tabpanel" aria-hidden="'
       + (premiere ? "false" : "true") + '" aria-label="' + echappe(a.nom + " " + aVille(a.ville)) + '">'
-      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " " + aVille(a.ville) + " (" + a.departement + ")") + '"'
-      + (premiere ? "" : ' loading="lazy"') + ' width="1500" height="950">'
+      + '<img src="' + echappe(image(a)) + tailles(image(a), "(max-width:1060px) 92vw, 610px") + '" alt="' + echappe(a.nom + " " + aVille(a.ville) + " (" + a.departement + ")") + '"'
+      + (premiere ? ' fetchpriority="high"' : ' loading="lazy"') + ' width="1500" height="950">'
       + '<span class="hero-tag">' + echappe(a.statut) + (a.typologies ? " · " + echappe(a.typologies) : "") + "</span>"
       + '<div class="hero-ann"><div><h2>' + echappe(a.ville) + "</h2>"
       + '<div class="loc">' + echappe(a.nom) + depart(a, "\u00A0") + "</div>"
@@ -107,6 +107,17 @@ window.Homelia = (function () {
   function zoneDe(a) {
     if (a && a.zone) return a.zone;
     return a ? (ZONES_COMMUNES[String(a.ville || "").trim().toLowerCase()] || null) : null;
+  }
+
+  var VERSIONS = {}, TAILLES = {};
+  $$('img[src^="/assets/img/"][src*="?v="]').forEach(function (im) {
+    var s = im.getAttribute("src");
+    VERSIONS[s.split("?")[0]] = s;
+    if (im.getAttribute("srcset")) TAILLES[s] = im.getAttribute("srcset");
+  });
+  /* petite version de la photo pour les téléphones (outils/photos-mobile.mjs) */
+  function tailles(src, sizes) {
+    return TAILLES[src] ? '" srcset="' + echappe(TAILLES[src]) + '" sizes="' + sizes : "";
   }
 
   /* chemin d'une image sans son empreinte (?v=…) ni le domaine */
@@ -298,6 +309,7 @@ window.Homelia = (function () {
   function poserPhoto(img, src) {
     if (!img || !src || chemin(img.getAttribute("src")) === chemin(src)) return;
     img.removeAttribute("srcset");
+    img.removeAttribute("sizes");
     img.src = src;
   }
   function appliquerPhotos(toutes) {
@@ -655,7 +667,7 @@ window.Homelia = (function () {
      est posé tout de suite, sans attendre le réseau. Toutes les heures, les
      textes modifiés sont recopiés dans les pages elles-mêmes
      (outils/textes-modifiables.mjs --recopier). */
-  var PAGE = location.pathname === "/" ? "/index.html" : location.pathname;
+  var PAGE = location.pathname === "/" ? "/index.html" : location.pathname.replace(/\/$/, "").replace(/(\/[^\/.]+)$/, "$1.html");
   var MEMO = "homelia-textes:" + PAGE;
   var lignesTextes = {};   /* repère -> { html, origine } */
   var BALISES = { B: 1, STRONG: 1, I: 1, EM: 1, SUP: 1, SUB: 1, SMALL: 1, SPAN: 1, A: 1 };
@@ -881,8 +893,11 @@ window.Homelia = (function () {
     return m ? (m[1] === "Les" ? "aux " : "au ") + m[2] : "à " + v;
   }
 
+  /* La base donne « /assets/img/x.jpg », la page « /assets/img/x.jpg?v=… » :
+     on reprend l'adresse de la page, sinon la même photo se charge deux fois. */
   function image(a) {
-    return a.image_url || "/assets/img/communay-1.jpg";
+    var src = a.image_url || "/assets/img/communay-1.jpg";
+    return VERSIONS[chemin(src)] || src;
   }
 
   /* ---------------- favoris ---------------- */
@@ -911,7 +926,13 @@ window.Homelia = (function () {
     if (!actif) return { error: { message: "Messagerie non configurée" } };
     m.utilisateur = session ? session.user.id : null;
     var r = await db.from("messages").insert(m);
-    if (!r.error) alerter(m, infos || {});
+    if (!r.error) {
+      alerter(m, infos || {});
+      /* mesure d'audience : le type et le programme, jamais la personne */
+      if (window.homeliaSuivre) window.homeliaSuivre("generate_lead", {
+        type_demande: (infos && infos.type) || "Message", programme: (infos && infos.programme) || ""
+      });
+    }
     return r;
   }
 
@@ -1036,7 +1057,7 @@ window.Homelia = (function () {
       + depart(a) + "</p></div></div>"
       + '<ul class="card-infos">' + puces + "</ul>"
       + '<div class="card-img"><span class="chip">' + echappe(a.statut || "") + "</span>" + coeur
-      + '<img src="' + echappe(image(a)) + '" alt="' + echappe(a.nom + " " + aVille(a.ville)) + '" loading="lazy">'
+      + '<img src="' + echappe(image(a)) + tailles(image(a), "(max-width:700px) 82vw, 380px") + '" alt="' + echappe(a.nom + " " + aVille(a.ville)) + '" loading="lazy">'
       + '<span class="card-prix"><span><small>' + echappe(a.prix_libelle || "") + "</small><b>"
       + echappe(a.prix || "Nous consulter") + '</b></span><i aria-hidden="true">'
       + '<svg viewBox="0 0 24 24"><path d="M5 12h13M12 5l7 7-7 7"/></svg></i></span></div></a>';

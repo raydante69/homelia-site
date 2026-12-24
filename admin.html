@@ -18,10 +18,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&amp;display=swap">
-<link rel="stylesheet" href="/assets/css/site.css?v=ab8d9c61">
+<link rel="stylesheet" href="/assets/css/site.css?v=7d9a783e">
 <script src="/assets/js/vendor/supabase.js?v=43b205e2" defer></script>
-<script src="/assets/js/supabase-config.js?v=7243acf9" defer></script>
-<script src="/assets/js/app.js?v=8214c995" defer></script>
+<script src="/assets/js/supabase-config.js?v=3ef6966f" defer></script>
+<script src="/assets/js/app.js?v=7d537596" defer></script>
 <script type="application/ld+json" data-seo>{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.homelia-accession.fr/"},{"@type":"ListItem","position":2,"name":"Configuration","item":"https://www.homelia-accession.fr/admin.html"}]}</script>
 </head>
 <body>
@@ -578,12 +578,32 @@ document.addEventListener("DOMContentLoaded", function () {
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   });
 
+  /* Une photo est allégée avant l'envoi (1 600 px de large, JPEG) : une image
+     de 2 ou 3 Mo ralentissait l'accueil sur téléphone. En cas de souci, le
+     fichier d'origine part tel quel. */
+  async function alleger(f, largeur) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || !window.createImageBitmap) return f;
+    try {
+      var im = await createImageBitmap(f, { imageOrientation: "from-image" });
+      var r = Math.min(1, largeur / im.width), c = document.createElement("canvas");
+      c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      var x = c.getContext("2d");
+      x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingQuality = "high";
+      x.drawImage(im, 0, 0, c.width, c.height);
+      var b = await new Promise(function (ok) { c.toBlob(ok, "image/jpeg", .82); });
+      if (!b || b.size > f.size * .9) return f;
+      return new File([b], f.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (err) { return f; }
+  }
+
   /* envoi d'une photo dans le stockage « annonces », puis son adresse dans le champ */
   function envoiPhoto(fichier, champ, etat) {
     $(fichier).addEventListener("change", async function () {
       var f = $(fichier).files[0];
       if (!f) return;
       $(etat).textContent = "Envoi en cours…";
+      f = await alleger(f, fichier === "#a-photo3" ? 2200 : 1600);
       var nom = Date.now() + "-" + f.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-");
       var up = await H.db.storage.from("annonces").upload(nom, f, { cacheControl: "31536000", upsert: false });
       if (up.error) { $(etat).textContent = "Envoi impossible : " + up.error.message; return; }
@@ -865,6 +885,6 @@ document.addEventListener("DOMContentLoaded", function () {
   </div>
 </aside>
 
-<script src="/assets/js/site.js?v=95abc6d0" defer></script>
+<script src="/assets/js/site.js?v=bec08b81" defer></script>
 </body>
 </html>

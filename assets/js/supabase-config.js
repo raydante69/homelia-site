@@ -14,3 +14,11 @@ window.HOMELIA_SUPABASE = {
    Coller ici la clé reçue de web3forms.com pour l'adresse qui doit être
    prévenue. Cette clé est faite pour être publique. Vide : aucune alerte. */
 window.HOMELIA_ALERTE = { cle: "bceffba9-e20e-4f8d-b5f8-b1ed38a47821" };
+
+/* Mesure d'audience (identifiants publics). Vide : rien n'est chargé.
+   ga   : identifiant de mesure Google Analytics, « G-… » ;
+   meta : numéro du pixel Facebook / Instagram (celui de l'ancien site Wix
+          est 1977060783152483).
+   Une fois posés, le bandeau demande l'accord du visiteur avant tout
+   chargement (voir « cookies et mesure d'audience » dans site.js). */
+window.HOMELIA_MESURE = { ga: "", meta: "" };

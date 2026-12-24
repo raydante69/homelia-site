@@ -168,9 +168,14 @@ remplace pas l'ancien site tant que l'équipe Homelia n'a pas validé ».
   les comptes responsables (voir plus bas). Il ne s'active qu'une fois
   `supabase/correctif-04-textes.sql` passé dans l'éditeur SQL de Supabase :
   c'est lui qui le fait, ne pas toucher à la base à sa place.
-- **Ne pas faire sans son feu vert** : la bascule du nom de domaine
-  homelia-accession.fr vers ce site (DNS chez WordPress.com, e-mails
-  Microsoft 365 à ne pas toucher). Il attend l'accord de l'équipe Homelia.
+- **Remplacement de l'ancien site Wix : accord de Homelia reçu le
+  24/12/2026.** Hébergement retenu : **Cloudflare Pages** (gratuit, usage
+  professionnel ; Netlify écarté, sa limite gratuite couperait le site).
+  Vercel reste l'adresse d'aperçu jusque-là. La bascule du domaine
+  homelia-accession.fr se fait avec lui, un jour choisi (domaine chez
+  WordPress.com ; e-mails Microsoft 365 à ne pas toucher). Commande de build : `node outils/cloudflare.mjs`, dossier
+  `dist`. Ce jour-là, remplacer Vercel par Cloudflare dans
+  `confidentialite.html` et `mentions-legales.html`.
 - **Alerte e-mail des demandes de contact** : clé Web3Forms posée le
   05/12/2026 (`HOMELIA_ALERTE.cle` dans `assets/js/supabase-config.js`,
   publique par nature). L'alerte part vers l'adresse qui a créé la clé.
@@ -198,7 +203,30 @@ Autres points ouverts, signalés mais non tranchés :
 - Le bouton de compte d'un responsable connecté s'appelle « Configuration »
   (et la page admin aussi), à sa demande du 06/12/2026.
 
+## Mesure d'audience et cookies (24/12/2026)
+
+- Identifiants dans `HOMELIA_MESURE` (`assets/js/supabase-config.js`) : `ga`
+  (Google Analytics, « G-… ») et `meta` (pixel Facebook). **Vides pour
+  l'instant : rien n'est chargé.** Une fois remplis, le bandeau propose
+  « Tout refuser », « Tout accepter » et « Choisir », de même importance ;
+  rien ne part avant l'accord, « Gérer les cookies » apparaît en pied de
+  page et la page Cookies se met à jour seule (`data-avec-mesure` /
+  `data-sans-mesure`).
+- Évènements : `generate_lead` (contact, rappel, plan), `clic_telephone`,
+  `clic_email`, `simulateur_utilise`, `telechargement_plaquette`,
+  `voir_programme`. **Jamais de nom, d'e-mail, de téléphone ni de revenu.**
+  Les pages connexion, espace et admin ne sont jamais mesurées.
+- L'ancien site Wix utilise le pixel 1977060783152483 et Google Ads
+  AW-18179736853 ; Homelia fait de la publicité Facebook et Instagram.
+- Comptes : ce qui a de la valeur (domaine, Google Analytics, Search Console,
+  fiche Google) appartient à Homelia, lui en est administrateur. Il garde les
+  articles, le référencement et l'entretien du site.
+
 ## Méthode de travail
+
+- **Photos** : 1 600 px de large et moins de 350 Ko, avec une petite version
+  de 960 px dans `assets/img/m/`, puis `node outils/photos-mobile.mjs`. Les
+  photos envoyées depuis l'admin sont allégées à l'envoi.
 
 - **Après toute modification d'un fichier de `assets/`** (CSS, JS, image) :
   `python3 outils/versionner.py`, ou `node outils/versionner.mjs` sur un poste

@@ -18,6 +18,8 @@ const RACINE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 process.chdir(RACINE);
 const PAGES = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", "*.html"]).toString().split(/\s+/).filter(Boolean);
 const REF = /((?:href|src)=")(\/assets\/[^"?#]+)(?:\?v=[0-9a-f]*)?(")/g;
+/* adresses d'un srcset : « /assets/…?v=… 960w » */
+const REF_SET = /(\/assets\/[^"?#\s,]+)\?v=[0-9a-f]*( \d+w)/g;
 const TEXTE = /\.(css|js|mjs|json|svg|txt|md|html|xml)$/i;
 const empreintes = new Map();
 
@@ -47,6 +49,10 @@ for (const f of PAGES) {
     const e = empreinte(chemin);
     if (e === null) { absents.add(chemin); return tout; }
     return `${debut}${chemin}?v=${e}${fin}`;
+  }).replace(REF_SET, (tout, chemin, fin) => {
+    const e = empreinte(chemin);
+    if (e === null) { absents.add(chemin); return tout; }
+    return `${chemin}?v=${e}${fin}`;
   });
   if (t !== s) { fs.writeFileSync(f, t); modifiees++; }
 }

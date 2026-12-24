@@ -42,7 +42,7 @@
   "redirects": [
     {
       "source": "/about-1",
-      "destination": "/nous-connaitre.html",
+      "destination": "/programmes.html",
       "permanent": true
     },
     {

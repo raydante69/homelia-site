@@ -17,6 +17,8 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(RACINE)
 PAGES = subprocess.check_output(["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", "*.html"]).decode().split()
 REF = re.compile(r'((?:href|src)=")(/assets/[^"?#]+)(?:\?v=[0-9a-f]*)?(")')
+# adresses d'un srcset : « /assets/…?v=… 960w »
+REF_SET = re.compile(r'(/assets/[^"?#\s,]+)\?v=[0-9a-f]*( \d+w)')
 empreintes = {}
 
 def empreinte(chemin):
@@ -37,7 +39,13 @@ for f in PAGES:
             absents.add(m.group(2))
             return m.group(0)
         return "%s%s?v=%s%s" % (m.group(1), m.group(2), e, m.group(3))
-    t = REF.sub(versionner, s)
+    def versionner_set(m):
+        e = empreinte(m.group(1))
+        if e is None:
+            absents.add(m.group(1))
+            return m.group(0)
+        return "%s?v=%s%s" % (m.group(1), e, m.group(2))
+    t = REF_SET.sub(versionner_set, REF.sub(versionner, s))
     if t != s:
         io.open(f, "w", encoding="utf-8").write(t)
         modifiees += 1

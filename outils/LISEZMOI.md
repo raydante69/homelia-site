@@ -406,3 +406,17 @@ coller le fichier, Run ; le mode d'emploi est en tête du fichier).
 - Tests sans écrire dans la base : faux compte responsable et colonnes
   simulées, écritures bloquées (scripts de test hors dépôt, voir le rapport
   de l'étape).
+
+## cloudflare.mjs
+
+Prépare le site pour Cloudflare Pages dans `dist/` (non versionné). C'est la
+commande de build du projet Cloudflare : `node outils/cloudflare.mjs`, dossier
+de sortie `dist`. Les redirections et les en-têtes restent à tenir dans
+`vercel.json` seulement, le script les traduit. Il garde les adresses en
+« .html », que Cloudflare raccourcirait sinon.
+
+## photos-mobile.mjs
+
+Indique dans les pages la petite version (960 px, `assets/img/m/`) de chaque
+photo de programme, pour les téléphones. À relancer après l'ajout ou le
+changement d'une photo, puis `versionner.mjs`. Le relancer ne change rien.

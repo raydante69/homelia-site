@@ -53,8 +53,19 @@
     });
     var bullets = $$("button", dots);
 
+    /* Une photo cachée n'est chargée qu'une annonce à l'avance (classe
+       « pret », voir site.css) : l'accueil n'attend plus toutes les photos. */
+    function preparer(n) {
+      var sl = slides[(n + slides.length) % slides.length];
+      if (sl && !sl.classList.contains("pret")) { sl.classList.add("pret"); void sl.offsetWidth; }
+    }
+    if (document.readyState === "complete") preparer(1);
+    else window.addEventListener("load", function () { preparer(1); });
+
     function go(i) {
       idx = (i + slides.length) % slides.length;
+      slides.forEach(function (sl) { if (sl.classList.contains("on")) sl.classList.add("pret"); });
+      preparer(idx); preparer(idx + 1);
       slides.forEach(function (sl, n) {
         sl.classList.toggle("on", n === idx);
         sl.setAttribute("aria-hidden", n === idx ? "false" : "true");
@@ -668,9 +679,133 @@
     });
   }
 
-  /* ---- bandeau cookies ---- */
+  /* ---- cookies et mesure d'audience ----
+     Les identifiants sont dans supabase-config.js (HOMELIA_MESURE). Tant
+     qu'ils sont vides, aucun outil n'est chargé et le bandeau reste une
+     simple information. Dès qu'un identifiant est posé, rien n'est chargé
+     avant l'accord du visiteur, outil par outil ; refuser est aussi simple
+     qu'accepter ; le choix est redemandé au bout de six mois et se change
+     avec « Gérer les cookies » en pied de page.
+     Jamais de nom, d'e-mail, de téléphone ni de revenu dans une mesure. */
+  var MESURE = window.HOMELIA_MESURE || {};
+  var GA = /^G-[A-Z0-9]+$/.test(MESURE.ga || "") ? MESURE.ga : "";
+  var META = /^\d+$/.test(MESURE.meta || "") ? MESURE.meta : "";
+  /* pages privées : jamais mesurées (liens de connexion, demandes des clients) */
+  if (/\/(admin|connexion|espace)(\.html)?$/.test(window.location.pathname)) { GA = ""; META = ""; }
+  var CLE_ACCORD = "homelia-consentement", accord = null, enAttente = [], charges = {};
+
+  function lireAccord() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CLE_ACCORD) || "null");
+      return c && Date.now() - c.le < 182 * 864e5 ? c : null;
+    } catch (err) { return null; }
+  }
+  function scriptExterne(src) {
+    var s = document.createElement("script");
+    s.async = true; s.src = src;
+    document.head.appendChild(s);
+  }
+  function chargerMesure() {
+    if (GA && accord && accord.audience && !charges.ga) {
+      charges.ga = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+      window.gtag("js", new Date());
+      window.gtag("config", GA, { allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 395 * 86400, cookie_update: false });
+      scriptExterne("https://www.googletagmanager.com/gtag/js?id=" + GA);
+    }
+    if (META && accord && accord.publicite && !charges.meta) {
+      charges.meta = true;
+      var f = window.fbq = function () { if (f.callMethod) f.callMethod.apply(f, arguments); else f.queue.push(arguments); };
+      window._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
+      f("set", "autoConfig", false, META);   /* pas de collecte automatique des clics et des champs */
+      f("init", META);
+      f("track", "PageView");
+      scriptExterne("https://connect.facebook.net/fr_FR/fbevents.js");
+    }
+    enAttente.splice(0).forEach(function (e) { envoyerMesure(e[0], e[1]); });
+  }
+  var META_NOMS = { generate_lead: "Lead", clic_telephone: "Contact" };
+  function envoyerMesure(nom, infos) {
+    if (charges.ga) window.gtag("event", nom, infos);
+    if (charges.meta && META_NOMS[nom]) window.fbq("track", META_NOMS[nom], infos.programme ? { content_name: infos.programme } : {});
+  }
+  /* Un évènement survenu avant la réponse au bandeau part si le visiteur
+     accepte ensuite sur la même page ; sinon il est perdu. */
+  function suivre(nom, infos) {
+    if (!GA && !META) return;
+    infos = infos || {};
+    if (accord) envoyerMesure(nom, infos); else if (enAttente.length < 20) enAttente.push([nom, infos]);
+  }
+  window.homeliaSuivre = suivre;
+
+  function effacerTraceurs() {
+    var domaine = window.location.hostname.replace(/^www\./, "");
+    document.cookie.split(";").forEach(function (c) {
+      var n = c.split("=")[0].trim();
+      if (!/^(_ga|_gid|_fbp|_fbc)/.test(n)) return;
+      ["", "; domain=" + domaine, "; domain=." + domaine].forEach(function (d) {
+        document.cookie = n + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
+      });
+    });
+  }
+  function choisir(audience, publicite) {
+    var avant = accord;
+    accord = { audience: Boolean(GA && audience), publicite: Boolean(META && publicite), le: Date.now() };
+    try { localStorage.setItem(CLE_ACCORD, JSON.stringify(accord)); } catch (err) { /* stockage indisponible */ }
+    if (avant && ((avant.audience && !accord.audience) || (avant.publicite && !accord.publicite))) {
+      effacerTraceurs(); window.location.reload(); return;
+    }
+    chargerMesure();
+  }
+
   var cookie = $("#cookie");
-  if (cookie) {
+  if (cookie && (GA || META)) {
+    accord = lireAccord();
+    var buts = [];
+    if (GA) buts.push("mesurer l'audience du site (Google Analytics)");
+    if (META) buts.push("mesurer nos publicités (Facebook et Instagram)");
+    $("p", cookie).innerHTML = "Avec votre accord, nous utilisons des cookies pour " + buts.join(" et pour ")
+      + '. <a href="/cookies.html">En savoir plus</a>';
+    var actes = $(".acts", cookie), deux = GA && META;
+    actes.insertAdjacentHTML("beforebegin", deux
+      ? '<div class="cookie-choix" hidden><label><input type="checkbox" data-but="audience"> Mesure d\'audience</label>'
+        + '<label><input type="checkbox" data-but="publicite"> Publicité</label></div>' : "");
+    actes.innerHTML = '<button class="btn btn-sm" type="button" data-accord="non">Tout refuser</button>'
+      + '<button class="btn btn-sm" type="button" data-accord="oui">Tout accepter</button>'
+      + (deux ? '<button class="cookie-lien" type="button" data-accord="choisir">Choisir</button>' : "");
+    var detail = $(".cookie-choix", cookie);
+    cookie.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-accord]");
+      if (!b) return;
+      if (b.dataset.accord === "choisir") {
+        if (detail.hidden) { detail.hidden = false; b.textContent = "Enregistrer mon choix"; return; }
+        choisir($('[data-but="audience"]', detail).checked, $('[data-but="publicite"]', detail).checked);
+      } else choisir(b.dataset.accord === "oui", b.dataset.accord === "oui");
+      cookie.classList.remove("show");
+    });
+    if (accord) chargerMesure(); else setTimeout(function () { cookie.classList.add("show"); }, 900);
+    $$(".legal-row").forEach(function (l) {
+      l.insertAdjacentHTML("beforeend", '<span class="sep">·</span><button class="legal-cookies" type="button">Gérer les cookies</button>');
+      $(".legal-cookies", l).addEventListener("click", function () {
+        if (detail) {
+          detail.hidden = false;
+          $('[data-accord="choisir"]', cookie).textContent = "Enregistrer mon choix";
+          $('[data-but="audience"]', detail).checked = Boolean(accord && accord.audience);
+          $('[data-but="publicite"]', detail).checked = Boolean(accord && accord.publicite);
+        }
+        cookie.classList.add("show");
+        $("button", cookie).focus();
+      });
+    });
+    /* page Cookies : la description suit les outils réellement utilisés */
+    $$("[data-sans-mesure]").forEach(function (el) { el.hidden = true; });
+    $$("[data-avec-mesure]").forEach(function (el) {
+      var v = el.dataset.avecMesure;
+      el.hidden = (v === "ga" && !GA) || (v === "meta" && !META);
+    });
+  } else if (cookie) {
     var KEY = "homelia-cookies";
     var choice = null;
     try { choice = localStorage.getItem(KEY); } catch (err) { choice = null; }
@@ -681,6 +816,39 @@
         cookie.classList.remove("show");
       });
     });
+  }
+
+  /* ---- ce qui est compté, en plus des pages vues ----
+     Les demandes envoyées (contact, rappel, plan) sont comptées par app.js
+     (envoyerMessage), une fois enregistrées pour de bon. */
+  function programmeDeLaPage() {
+    var m = $('meta[name="programme"]'), a = new URLSearchParams(window.location.search).get("a");
+    return m ? m.content : (/\/annonce(\.html)?$/.test(window.location.pathname) && a ? a.replace(/[^a-z0-9-]/gi, "") : "");
+  }
+  var progPage = programmeDeLaPage();
+  if (progPage) suivre("voir_programme", { programme: progPage });
+  document.addEventListener("click", function (e) {
+    var l = e.target.closest && e.target.closest("a[href^='tel:'],a[href^='mailto:'],[data-imprimer]");
+    if (!l) return;
+    suivre(l.hasAttribute("data-imprimer") ? "telechargement_plaquette" : /^tel:/.test(l.getAttribute("href")) ? "clic_telephone" : "clic_email",
+      progPage ? { programme: progPage } : {});
+  });
+  var formSim = $("#sim-form");
+  if (formSim) {
+    /* une fois par page, et seulement si le visiteur s'en sert (isTrusted) ;
+       ni le revenu ni le résultat ne sont envoyés */
+    var simCompte = false, simAttente = null;
+    var simUtilise = function (e) {
+      if (simCompte || !e.isTrusted) return;
+      clearTimeout(simAttente);
+      simAttente = setTimeout(function () {
+        simCompte = true;
+        var ch = $("#sim-prog");
+        suivre("simulateur_utilise", { programme: progPage || (ch && ch.value) || "" });
+      }, 1500);
+    };
+    formSim.addEventListener("input", simUtilise);
+    formSim.addEventListener("click", function (e) { if (e.target.closest("#seg button")) simUtilise(e); });
   }
 
 

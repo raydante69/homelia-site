@@ -194,6 +194,8 @@ html.menu-ouvert .nav{ position:fixed; top:0; left:0; right:0; }
 .hero-frame img{ -webkit-user-drag:none; }
 .hero-frame .slide{ position:absolute; inset:0; opacity:0; transition:opacity .42s var(--ease); }
 .hero-frame .slide.on{ opacity:1; }
+/* pas encore préparée par le carrousel : pas affichée, donc photo pas chargée */
+.hero-frame .slide:not(.on):not(.pret){ display:none; }
 /* le texte de la diapositive sortante s'efface avant l'arrivée du suivant,
    sinon les deux annonces se lisent l'une sur l'autre pendant le fondu */
 .hero-frame .slide .hero-ann,.hero-frame .slide .hero-tag{ opacity:0; transition:opacity .2s var(--ease); }
@@ -563,6 +565,13 @@ td.num,th.num{ text-align:right; }
 .cookie .btn-ghost{ background:transparent; color:#fff; border-color:rgba(255,255,255,.42); }
 .cookie .btn-ghost:hover{ background:rgba(255,255,255,.12); border-color:#fff; color:#fff; }
 .cookie .acts{ display:flex; gap:9px; flex-wrap:wrap; }
+.cookie-choix{ display:flex; flex-wrap:wrap; gap:6px 20px; margin:0 0 14px; }
+.cookie-choix[hidden]{ display:none; }
+.cookie-choix label{ display:flex; align-items:center; gap:8px; min-height:32px; font-size:14px; color:#fff; cursor:pointer; }
+.cookie-choix input{ width:18px; height:18px; accent-color:var(--sand); }
+.cookie-lien{ background:none; border:0; padding:8px 4px; font:inherit; font-size:13.5px; color:#fff; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.legal-cookies{ background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; }
+.legal-cookies:hover{ color:#fff; }
 
 /* ---------- animations ---------- */
 @keyframes rise{ from{ opacity:0; transform:translateY(20px) } to{ opacity:1; transform:none } }
